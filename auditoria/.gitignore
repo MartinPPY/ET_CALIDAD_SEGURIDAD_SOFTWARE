@@ -2,3 +2,5 @@
 evidencias/03-explotacion/sqlmap/
 # Documentos temporales de Word
 ~$*
+__pycache__/
+*.pyc
