@@ -1,0 +1,1080 @@
+{
+  "generatedAt": "2026-12-12T02:38:20.745Z",
+  "system": "Sistema de Gestión Atlas",
+  "mode": "strictly-read-only",
+  "eslint": {
+    "backend": {
+      "filesScanned": 11,
+      "errorCount": 0,
+      "warningCount": 4,
+      "messages": [
+        {
+          "target": "BACKEND",
+          "file": "BACKEND/src/app.js",
+          "line": 8,
+          "column": 9,
+          "location": "BACKEND/src/app.js:8",
+          "severity": "warning",
+          "ruleId": "no-unused-vars",
+          "message": "'pool' is assigned a value but never used."
+        },
+        {
+          "target": "BACKEND",
+          "file": "BACKEND/src/routes/auth.js",
+          "line": 26,
+          "column": 5,
+          "location": "BACKEND/src/routes/auth.js:26",
+          "severity": "warning",
+          "ruleId": "security/detect-possible-timing-attacks",
+          "message": "Potential timing attack, right side: true"
+        },
+        {
+          "target": "BACKEND",
+          "file": "BACKEND/src/routes/contracts.js",
+          "line": 1,
+          "column": 7,
+          "location": "BACKEND/src/routes/contracts.js:1",
+          "severity": "warning",
+          "ruleId": "no-unused-vars",
+          "message": "'path' is assigned a value but never used."
+        },
+        {
+          "target": "BACKEND",
+          "file": "BACKEND/src/routes/contracts.js",
+          "line": 2,
+          "column": 7,
+          "location": "BACKEND/src/routes/contracts.js:2",
+          "severity": "warning",
+          "ruleId": "no-unused-vars",
+          "message": "'fs' is assigned a value but never used."
+        }
+      ]
+    },
+    "frontend": {
+      "filesScanned": 29,
+      "errorCount": 3,
+      "warningCount": 10,
+      "messages": [
+        {
+          "target": "FRONTEND",
+          "file": "FRONTEND/src/pages/clientes/ClientesTabList.jsx",
+          "line": 27,
+          "column": 60,
+          "location": "FRONTEND/src/pages/clientes/ClientesTabList.jsx:27",
+          "severity": "warning",
+          "ruleId": "no-unused-vars",
+          "message": "'onLoad' is defined but never used."
+        },
+        {
+          "target": "FRONTEND",
+          "file": "FRONTEND/src/pages/clientes/ClientesTabList.jsx",
+          "line": 329,
+          "column": 13,
+          "location": "FRONTEND/src/pages/clientes/ClientesTabList.jsx:329",
+          "severity": "error",
+          "ruleId": "jsx-a11y/no-autofocus",
+          "message": "The autoFocus prop should not be used, as it can reduce usability and accessibility for users."
+        },
+        {
+          "target": "FRONTEND",
+          "file": "FRONTEND/src/pages/contratos/ContratosTabCreate.jsx",
+          "line": 31,
+          "column": 16,
+          "location": "FRONTEND/src/pages/contratos/ContratosTabCreate.jsx:31",
+          "severity": "warning",
+          "ruleId": "no-unused-vars",
+          "message": "'error' is defined but never used."
+        },
+        {
+          "target": "FRONTEND",
+          "file": "FRONTEND/src/pages/contratos/ContratosTabList.jsx",
+          "line": 32,
+          "column": 3,
+          "location": "FRONTEND/src/pages/contratos/ContratosTabList.jsx:32",
+          "severity": "warning",
+          "ruleId": "no-unused-vars",
+          "message": "'onLoad' is defined but never used."
+        },
+        {
+          "target": "FRONTEND",
+          "file": "FRONTEND/src/pages/contratos/ContratosTabList.jsx",
+          "line": 244,
+          "column": 5,
+          "location": "FRONTEND/src/pages/contratos/ContratosTabList.jsx:244",
+          "severity": "warning",
+          "ruleId": "react-hooks/exhaustive-deps",
+          "message": "React Hook useMemo has a missing dependency: 'apiUrl'. Either include it or remove the dependency array."
+        },
+        {
+          "target": "FRONTEND",
+          "file": "FRONTEND/src/pages/contratos/ContratosTabList.jsx",
+          "line": 394,
+          "column": 13,
+          "location": "FRONTEND/src/pages/contratos/ContratosTabList.jsx:394",
+          "severity": "error",
+          "ruleId": "jsx-a11y/no-autofocus",
+          "message": "The autoFocus prop should not be used, as it can reduce usability and accessibility for users."
+        },
+        {
+          "target": "FRONTEND",
+          "file": "FRONTEND/src/pages/empresas/EmpresaForm.jsx",
+          "line": 42,
+          "column": 16,
+          "location": "FRONTEND/src/pages/empresas/EmpresaForm.jsx:42",
+          "severity": "warning",
+          "ruleId": "no-unused-vars",
+          "message": "'error' is defined but never used."
+        },
+        {
+          "target": "FRONTEND",
+          "file": "FRONTEND/src/pages/empresas/EmpresaForm.jsx",
+          "line": 63,
+          "column": 14,
+          "location": "FRONTEND/src/pages/empresas/EmpresaForm.jsx:63",
+          "severity": "warning",
+          "ruleId": "no-unused-vars",
+          "message": "'error' is defined but never used."
+        },
+        {
+          "target": "FRONTEND",
+          "file": "FRONTEND/src/pages/usuarios/UsuarioForm.jsx",
+          "line": 43,
+          "column": 16,
+          "location": "FRONTEND/src/pages/usuarios/UsuarioForm.jsx:43",
+          "severity": "warning",
+          "ruleId": "no-unused-vars",
+          "message": "'error' is defined but never used."
+        },
+        {
+          "target": "FRONTEND",
+          "file": "FRONTEND/src/pages/usuarios/UsuarioForm.jsx",
+          "line": 61,
+          "column": 14,
+          "location": "FRONTEND/src/pages/usuarios/UsuarioForm.jsx:61",
+          "severity": "warning",
+          "ruleId": "no-unused-vars",
+          "message": "'error' is defined but never used."
+        },
+        {
+          "target": "FRONTEND",
+          "file": "FRONTEND/src/pages/usuarios/UsuarioForm.jsx",
+          "line": 86,
+          "column": 14,
+          "location": "FRONTEND/src/pages/usuarios/UsuarioForm.jsx:86",
+          "severity": "warning",
+          "ruleId": "no-unused-vars",
+          "message": "'error' is defined but never used."
+        },
+        {
+          "target": "FRONTEND",
+          "file": "FRONTEND/src/pages/usuarios/UsuariosTabList.jsx",
+          "line": 28,
+          "column": 9,
+          "location": "FRONTEND/src/pages/usuarios/UsuariosTabList.jsx:28",
+          "severity": "warning",
+          "ruleId": "react-hooks/exhaustive-deps",
+          "message": "The 'handleDeleteClick' function makes the dependencies of useMemo Hook (at line 154) change on every render. Move it inside the useMemo callback. Alternatively, wrap the definition of 'handleDeleteClick' in its own useCallback() Hook."
+        },
+        {
+          "target": "FRONTEND",
+          "file": "FRONTEND/src/pages/usuarios/UsuariosTabList.jsx",
+          "line": 268,
+          "column": 13,
+          "location": "FRONTEND/src/pages/usuarios/UsuariosTabList.jsx:268",
+          "severity": "error",
+          "ruleId": "jsx-a11y/no-autofocus",
+          "message": "The autoFocus prop should not be used, as it can reduce usability and accessibility for users."
+        }
+      ]
+    }
+  },
+  "sast": {
+    "filesScanned": 40,
+    "totalFindings": 58,
+    "bySeverity": {
+      "CRITICAL": 9,
+      "HIGH": 8,
+      "MEDIUM": 40,
+      "LOW": 1
+    },
+    "byRule": {
+      "ATLAS-SAST-WILDCARD-CORS": 1,
+      "ATLAS-SAST-WEAK-JWT-SECRET": 9,
+      "ATLAS-SAST-RAW-ERROR-LEAK": 39,
+      "ATLAS-SAST-ARTIFICIAL-DELAY": 4,
+      "ATLAS-SAST-UNRESTRICTED-UPLOAD": 1,
+      "ATLAS-SAST-CLIENT-SESSION-PRIVILEGE": 3,
+      "ATLAS-SAST-INVALID-CSS-HEX": 1
+    },
+    "findings": [
+      {
+        "id": "SAST-01",
+        "ruleId": "ATLAS-SAST-WILDCARD-CORS",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-942)",
+        "title": "Política CORS abierta sin restricción de orígenes permitidos",
+        "file": "BACKEND/src/app.js",
+        "line": 22,
+        "snippet": "app.use(cors());",
+        "location": "BACKEND/src/app.js:22"
+      },
+      {
+        "id": "SAST-02",
+        "ruleId": "ATLAS-SAST-WEAK-JWT-SECRET",
+        "severity": "CRITICAL",
+        "owasp": "A02:2021 - Cryptographic Failures (CWE-798)",
+        "title": "Secreto JWT débil de respaldo (\"inseguro\") permite falsificación de tokens",
+        "file": "BACKEND/src/routes/audit.js",
+        "line": 6,
+        "snippet": "const JWT_SECRET = process.env.JWT_SECRET || \"inseguro\";",
+        "location": "BACKEND/src/routes/audit.js:6"
+      },
+      {
+        "id": "SAST-03",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/audit.js",
+        "line": 32,
+        "snippet": "res.status(500).json({ error: \"Error al registrar log\", glosa: err.message || err.toString() });",
+        "location": "BACKEND/src/routes/audit.js:32"
+      },
+      {
+        "id": "SAST-04",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/audit.js",
+        "line": 43,
+        "snippet": "res.status(500).json({ error: \"Error al listar logs\", glosa: err.message || err.toString() });",
+        "location": "BACKEND/src/routes/audit.js:43"
+      },
+      {
+        "id": "SAST-05",
+        "ruleId": "ATLAS-SAST-WEAK-JWT-SECRET",
+        "severity": "CRITICAL",
+        "owasp": "A02:2021 - Cryptographic Failures (CWE-798)",
+        "title": "Secreto JWT débil de respaldo (\"inseguro\") permite falsificación de tokens",
+        "file": "BACKEND/src/routes/auth.js",
+        "line": 7,
+        "snippet": "const JWT_SECRET = process.env.JWT_SECRET || \"inseguro\";",
+        "location": "BACKEND/src/routes/auth.js:7"
+      },
+      {
+        "id": "SAST-06",
+        "ruleId": "ATLAS-SAST-ARTIFICIAL-DELAY",
+        "severity": "HIGH",
+        "owasp": "ISO/IEC 25010 - Eficiencia de Desempeño / Disponibilidad",
+        "title": "Retardo artificial bloqueante delay(4000) incumple SLA (< 1000 ms)",
+        "file": "BACKEND/src/routes/auth.js",
+        "line": 17,
+        "snippet": "await delay(4000);",
+        "location": "BACKEND/src/routes/auth.js:17"
+      },
+      {
+        "id": "SAST-07",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/auth.js",
+        "line": 64,
+        "snippet": ".json({ error: \"Error en login\", glosa: err.message || err.toString() });",
+        "location": "BACKEND/src/routes/auth.js:64"
+      },
+      {
+        "id": "SAST-08",
+        "ruleId": "ATLAS-SAST-WEAK-JWT-SECRET",
+        "severity": "CRITICAL",
+        "owasp": "A02:2021 - Cryptographic Failures (CWE-798)",
+        "title": "Secreto JWT débil de respaldo (\"inseguro\") permite falsificación de tokens",
+        "file": "BACKEND/src/routes/clients.js",
+        "line": 6,
+        "snippet": "const JWT_SECRET = process.env.JWT_SECRET || \"inseguro\";",
+        "location": "BACKEND/src/routes/clients.js:6"
+      },
+      {
+        "id": "SAST-09",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/clients.js",
+        "line": 122,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/clients.js:122"
+      },
+      {
+        "id": "SAST-10",
+        "ruleId": "ATLAS-SAST-ARTIFICIAL-DELAY",
+        "severity": "HIGH",
+        "owasp": "ISO/IEC 25010 - Eficiencia de Desempeño / Disponibilidad",
+        "title": "Retardo artificial bloqueante delay(4000) incumple SLA (< 1000 ms)",
+        "file": "BACKEND/src/routes/clients.js",
+        "line": 131,
+        "snippet": "await delay(4000);",
+        "location": "BACKEND/src/routes/clients.js:131"
+      },
+      {
+        "id": "SAST-11",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/clients.js",
+        "line": 155,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/clients.js:155"
+      },
+      {
+        "id": "SAST-12",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/clients.js",
+        "line": 183,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/clients.js:183"
+      },
+      {
+        "id": "SAST-13",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/clients.js",
+        "line": 214,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/clients.js:214"
+      },
+      {
+        "id": "SAST-14",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/clients.js",
+        "line": 321,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/clients.js:321"
+      },
+      {
+        "id": "SAST-15",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/clients.js",
+        "line": 361,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/clients.js:361"
+      },
+      {
+        "id": "SAST-16",
+        "ruleId": "ATLAS-SAST-WEAK-JWT-SECRET",
+        "severity": "CRITICAL",
+        "owasp": "A02:2021 - Cryptographic Failures (CWE-798)",
+        "title": "Secreto JWT débil de respaldo (\"inseguro\") permite falsificación de tokens",
+        "file": "BACKEND/src/routes/contracts.js",
+        "line": 9,
+        "snippet": "const JWT_SECRET = process.env.JWT_SECRET || \"inseguro\";",
+        "location": "BACKEND/src/routes/contracts.js:9"
+      },
+      {
+        "id": "SAST-17",
+        "ruleId": "ATLAS-SAST-UNRESTRICTED-UPLOAD",
+        "severity": "HIGH",
+        "owasp": "A04:2021 - Insecure Design (CWE-400 / CWE-434)",
+        "title": "Carga de archivos en RAM (multer.memoryStorage) sin límites de tamaño ni filtro MIME",
+        "file": "BACKEND/src/routes/contracts.js",
+        "line": 14,
+        "snippet": "const storage = multer.memoryStorage();",
+        "location": "BACKEND/src/routes/contracts.js:14"
+      },
+      {
+        "id": "SAST-18",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/contracts.js",
+        "line": 66,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/contracts.js:66"
+      },
+      {
+        "id": "SAST-19",
+        "ruleId": "ATLAS-SAST-ARTIFICIAL-DELAY",
+        "severity": "HIGH",
+        "owasp": "ISO/IEC 25010 - Eficiencia de Desempeño / Disponibilidad",
+        "title": "Retardo artificial bloqueante delay(4000) incumple SLA (< 1000 ms)",
+        "file": "BACKEND/src/routes/contracts.js",
+        "line": 75,
+        "snippet": "await delay(4000);",
+        "location": "BACKEND/src/routes/contracts.js:75"
+      },
+      {
+        "id": "SAST-20",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/contracts.js",
+        "line": 107,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/contracts.js:107"
+      },
+      {
+        "id": "SAST-21",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/contracts.js",
+        "line": 173,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/contracts.js:173"
+      },
+      {
+        "id": "SAST-22",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/contracts.js",
+        "line": 269,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/contracts.js:269"
+      },
+      {
+        "id": "SAST-23",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/contracts.js",
+        "line": 288,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/contracts.js:288"
+      },
+      {
+        "id": "SAST-24",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/contracts.js",
+        "line": 407,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/contracts.js:407"
+      },
+      {
+        "id": "SAST-25",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/contracts.js",
+        "line": 429,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/contracts.js:429"
+      },
+      {
+        "id": "SAST-26",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/contracts.js",
+        "line": 461,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/contracts.js:461"
+      },
+      {
+        "id": "SAST-27",
+        "ruleId": "ATLAS-SAST-WEAK-JWT-SECRET",
+        "severity": "CRITICAL",
+        "owasp": "A02:2021 - Cryptographic Failures (CWE-798)",
+        "title": "Secreto JWT débil de respaldo (\"inseguro\") permite falsificación de tokens",
+        "file": "BACKEND/src/routes/empresas.js",
+        "line": 6,
+        "snippet": "const JWT_SECRET = process.env.JWT_SECRET || \"inseguro\";",
+        "location": "BACKEND/src/routes/empresas.js:6"
+      },
+      {
+        "id": "SAST-28",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/empresas.js",
+        "line": 58,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/empresas.js:58"
+      },
+      {
+        "id": "SAST-29",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/empresas.js",
+        "line": 86,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/empresas.js:86"
+      },
+      {
+        "id": "SAST-30",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/empresas.js",
+        "line": 103,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/empresas.js:103"
+      },
+      {
+        "id": "SAST-31",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/empresas.js",
+        "line": 123,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/empresas.js:123"
+      },
+      {
+        "id": "SAST-32",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/empresas.js",
+        "line": 155,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/empresas.js:155"
+      },
+      {
+        "id": "SAST-33",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/empresas.js",
+        "line": 186,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/empresas.js:186"
+      },
+      {
+        "id": "SAST-34",
+        "ruleId": "ATLAS-SAST-WEAK-JWT-SECRET",
+        "severity": "CRITICAL",
+        "owasp": "A02:2021 - Cryptographic Failures (CWE-798)",
+        "title": "Secreto JWT débil de respaldo (\"inseguro\") permite falsificación de tokens",
+        "file": "BACKEND/src/routes/empresa_usuarios.js",
+        "line": 6,
+        "snippet": "const JWT_SECRET = process.env.JWT_SECRET || \"inseguro\";",
+        "location": "BACKEND/src/routes/empresa_usuarios.js:6"
+      },
+      {
+        "id": "SAST-35",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/empresa_usuarios.js",
+        "line": 83,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/empresa_usuarios.js:83"
+      },
+      {
+        "id": "SAST-36",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/empresa_usuarios.js",
+        "line": 127,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/empresa_usuarios.js:127"
+      },
+      {
+        "id": "SAST-37",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/empresa_usuarios.js",
+        "line": 146,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/empresa_usuarios.js:146"
+      },
+      {
+        "id": "SAST-38",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/empresa_usuarios.js",
+        "line": 176,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/empresa_usuarios.js:176"
+      },
+      {
+        "id": "SAST-39",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/empresa_usuarios.js",
+        "line": 205,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/empresa_usuarios.js:205"
+      },
+      {
+        "id": "SAST-40",
+        "ruleId": "ATLAS-SAST-WEAK-JWT-SECRET",
+        "severity": "CRITICAL",
+        "owasp": "A02:2021 - Cryptographic Failures (CWE-798)",
+        "title": "Secreto JWT débil de respaldo (\"inseguro\") permite falsificación de tokens",
+        "file": "BACKEND/src/routes/metricas.js",
+        "line": 6,
+        "snippet": "const JWT_SECRET = process.env.JWT_SECRET || \"inseguro\";",
+        "location": "BACKEND/src/routes/metricas.js:6"
+      },
+      {
+        "id": "SAST-41",
+        "ruleId": "ATLAS-SAST-ARTIFICIAL-DELAY",
+        "severity": "HIGH",
+        "owasp": "ISO/IEC 25010 - Eficiencia de Desempeño / Disponibilidad",
+        "title": "Retardo artificial bloqueante delay(4000) incumple SLA (< 1000 ms)",
+        "file": "BACKEND/src/routes/metricas.js",
+        "line": 39,
+        "snippet": "await delay(4000);",
+        "location": "BACKEND/src/routes/metricas.js:39"
+      },
+      {
+        "id": "SAST-42",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/metricas.js",
+        "line": 178,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/metricas.js:178"
+      },
+      {
+        "id": "SAST-43",
+        "ruleId": "ATLAS-SAST-WEAK-JWT-SECRET",
+        "severity": "CRITICAL",
+        "owasp": "A02:2021 - Cryptographic Failures (CWE-798)",
+        "title": "Secreto JWT débil de respaldo (\"inseguro\") permite falsificación de tokens",
+        "file": "BACKEND/src/routes/roles.js",
+        "line": 6,
+        "snippet": "const JWT_SECRET = process.env.JWT_SECRET || 'inseguro';",
+        "location": "BACKEND/src/routes/roles.js:6"
+      },
+      {
+        "id": "SAST-44",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/roles.js",
+        "line": 34,
+        "snippet": "res.status(500).json({ error: 'Error al crear rol', glosa: err.message || err.toString() });",
+        "location": "BACKEND/src/routes/roles.js:34"
+      },
+      {
+        "id": "SAST-45",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/roles.js",
+        "line": 45,
+        "snippet": "res.status(500).json({ error: 'Error al listar roles', glosa: err.message || err.toString() });",
+        "location": "BACKEND/src/routes/roles.js:45"
+      },
+      {
+        "id": "SAST-46",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/roles.js",
+        "line": 57,
+        "snippet": "res.status(500).json({ error: 'Error al obtener rol', glosa: err.message || err.toString() });",
+        "location": "BACKEND/src/routes/roles.js:57"
+      },
+      {
+        "id": "SAST-47",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/roles.js",
+        "line": 77,
+        "snippet": "res.status(500).json({ error: 'Error al actualizar rol', glosa: err.message || err.toString() });",
+        "location": "BACKEND/src/routes/roles.js:77"
+      },
+      {
+        "id": "SAST-48",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/roles.js",
+        "line": 96,
+        "snippet": "res.status(500).json({ error: 'Error al eliminar rol', glosa: err.message || err.toString() });",
+        "location": "BACKEND/src/routes/roles.js:96"
+      },
+      {
+        "id": "SAST-49",
+        "ruleId": "ATLAS-SAST-WEAK-JWT-SECRET",
+        "severity": "CRITICAL",
+        "owasp": "A02:2021 - Cryptographic Failures (CWE-798)",
+        "title": "Secreto JWT débil de respaldo (\"inseguro\") permite falsificación de tokens",
+        "file": "BACKEND/src/routes/users.js",
+        "line": 6,
+        "snippet": "const JWT_SECRET = process.env.JWT_SECRET || \"inseguro\";",
+        "location": "BACKEND/src/routes/users.js:6"
+      },
+      {
+        "id": "SAST-50",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/users.js",
+        "line": 34,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/users.js:34"
+      },
+      {
+        "id": "SAST-51",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/users.js",
+        "line": 68,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/users.js:68"
+      },
+      {
+        "id": "SAST-52",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/users.js",
+        "line": 87,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/users.js:87"
+      },
+      {
+        "id": "SAST-53",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/users.js",
+        "line": 117,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/users.js:117"
+      },
+      {
+        "id": "SAST-54",
+        "ruleId": "ATLAS-SAST-RAW-ERROR-LEAK",
+        "severity": "MEDIUM",
+        "owasp": "A05:2021 - Security Misconfiguration (CWE-209)",
+        "title": "Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP",
+        "file": "BACKEND/src/routes/users.js",
+        "line": 146,
+        "snippet": "glosa: err.message || err.toString(),",
+        "location": "BACKEND/src/routes/users.js:146"
+      },
+      {
+        "id": "SAST-55",
+        "ruleId": "ATLAS-SAST-CLIENT-SESSION-PRIVILEGE",
+        "severity": "HIGH",
+        "owasp": "A01:2021 - Broken Access Control / A07:2021 (CWE-269 / CWE-922)",
+        "title": "Persistencia insegura de JWT en localStorage / escalamiento a rol \"administrador\" por defecto",
+        "file": "FRONTEND/src/context/AuthContext.jsx",
+        "line": 15,
+        "snippet": "() => localStorage.getItem(\"role\") || \"administrador\"",
+        "location": "FRONTEND/src/context/AuthContext.jsx:15"
+      },
+      {
+        "id": "SAST-56",
+        "ruleId": "ATLAS-SAST-CLIENT-SESSION-PRIVILEGE",
+        "severity": "HIGH",
+        "owasp": "A01:2021 - Broken Access Control / A07:2021 (CWE-269 / CWE-922)",
+        "title": "Persistencia insegura de JWT en localStorage / escalamiento a rol \"administrador\" por defecto",
+        "file": "FRONTEND/src/context/AuthContext.jsx",
+        "line": 32,
+        "snippet": "localStorage.setItem(\"token\", newToken);",
+        "location": "FRONTEND/src/context/AuthContext.jsx:32"
+      },
+      {
+        "id": "SAST-57",
+        "ruleId": "ATLAS-SAST-CLIENT-SESSION-PRIVILEGE",
+        "severity": "HIGH",
+        "owasp": "A01:2021 - Broken Access Control / A07:2021 (CWE-269 / CWE-922)",
+        "title": "Persistencia insegura de JWT en localStorage / escalamiento a rol \"administrador\" por defecto",
+        "file": "FRONTEND/src/context/AuthContext.jsx",
+        "line": 52,
+        "snippet": "const r = localStorage.getItem(\"role\") || \"administrador\";",
+        "location": "FRONTEND/src/context/AuthContext.jsx:52"
+      },
+      {
+        "id": "SAST-58",
+        "ruleId": "ATLAS-SAST-INVALID-CSS-HEX",
+        "severity": "LOW",
+        "owasp": "ISO/IEC 25010 - Mantenibilidad / Accesibilidad Visual",
+        "title": "Color hexadecimal inválido de 5 dígitos (#fffff) en paleta de tema MUI",
+        "file": "FRONTEND/src/theme.js",
+        "line": 7,
+        "snippet": "background: { default:\"#fffff\", paper: \"#ffffff\" }, // slate-50",
+        "location": "FRONTEND/src/theme.js:7"
+      }
+    ]
+  },
+  "dependencies": {
+    "backend": {
+      "target": "BACKEND",
+      "mode": "read-only (--package-lock-only)",
+      "counts": {
+        "critical": 1,
+        "high": 7,
+        "moderate": 2,
+        "low": 0,
+        "info": 0,
+        "total": 10
+      },
+      "packages": [
+        {
+          "name": "body-parser",
+          "severity": "high",
+          "range": "<=1.20.8 || 2.0.0-beta.1 - 2.0.2",
+          "fixAvailable": true
+        },
+        {
+          "name": "brace-expansion",
+          "severity": "high",
+          "range": "<=1.1.20",
+          "fixAvailable": true
+        },
+        {
+          "name": "express",
+          "severity": "high",
+          "range": "4.0.0-rc1 - 4.22.2 || 5.0.0-alpha.1 - 5.0.1",
+          "fixAvailable": true
+        },
+        {
+          "name": "jws",
+          "severity": "high",
+          "range": "<3.2.3",
+          "fixAvailable": true
+        },
+        {
+          "name": "minimatch",
+          "severity": "high",
+          "range": "<=3.1.3",
+          "fixAvailable": true
+        },
+        {
+          "name": "morgan",
+          "severity": "moderate",
+          "range": "<=1.12.0",
+          "fixAvailable": true
+        },
+        {
+          "name": "path-to-regexp",
+          "severity": "high",
+          "range": "<0.1.13",
+          "fixAvailable": true
+        },
+        {
+          "name": "picomatch",
+          "severity": "high",
+          "range": "<=2.3.1",
+          "fixAvailable": true
+        },
+        {
+          "name": "proxy-addr",
+          "severity": "critical",
+          "range": "1.1.0 - 2.0.7",
+          "fixAvailable": true
+        },
+        {
+          "name": "qs",
+          "severity": "moderate",
+          "range": "<=6.16.0",
+          "fixAvailable": true
+        }
+      ],
+      "error": null
+    },
+    "frontend": {
+      "target": "FRONTEND",
+      "mode": "read-only (--package-lock-only)",
+      "counts": {
+        "critical": 1,
+        "high": 15,
+        "moderate": 6,
+        "low": 1,
+        "info": 0,
+        "total": 23
+      },
+      "packages": [
+        {
+          "name": "@babel/core",
+          "severity": "low",
+          "range": "<=7.29.0",
+          "fixAvailable": true
+        },
+        {
+          "name": "@humanfs/node",
+          "severity": "moderate",
+          "range": "<0.16.8",
+          "fixAvailable": true
+        },
+        {
+          "name": "ajv",
+          "severity": "moderate",
+          "range": "<6.14.0",
+          "fixAvailable": true
+        },
+        {
+          "name": "axios",
+          "severity": "high",
+          "range": "1.0.0 - 1.19.0",
+          "fixAvailable": true
+        },
+        {
+          "name": "baseline-browser-mapping",
+          "severity": "moderate",
+          "range": ">=2.0.0 <2.11.0",
+          "fixAvailable": true
+        },
+        {
+          "name": "brace-expansion",
+          "severity": "high",
+          "range": "<=1.1.20",
+          "fixAvailable": true
+        },
+        {
+          "name": "browserslist",
+          "severity": "high",
+          "range": "<=4.28.6",
+          "fixAvailable": true
+        },
+        {
+          "name": "cross-spawn",
+          "severity": "critical",
+          "range": "7.0.0 - 7.1.0",
+          "fixAvailable": true
+        },
+        {
+          "name": "flatted",
+          "severity": "high",
+          "range": "<=3.4.1",
+          "fixAvailable": true
+        },
+        {
+          "name": "follow-redirects",
+          "severity": "moderate",
+          "range": "<=1.15.11",
+          "fixAvailable": true
+        },
+        {
+          "name": "form-data",
+          "severity": "high",
+          "range": "4.0.0 - 4.0.5",
+          "fixAvailable": true
+        },
+        {
+          "name": "js-yaml",
+          "severity": "high",
+          "range": "4.0.0 - 4.3.1",
+          "fixAvailable": true
+        },
+        {
+          "name": "minimatch",
+          "severity": "high",
+          "range": "<=3.1.3",
+          "fixAvailable": true
+        },
+        {
+          "name": "nanoid",
+          "severity": "high",
+          "range": "<=3.3.17",
+          "fixAvailable": true
+        },
+        {
+          "name": "picomatch",
+          "severity": "high",
+          "range": "<=2.3.1 || 4.0.0 - 4.0.3",
+          "fixAvailable": true
+        },
+        {
+          "name": "postcss",
+          "severity": "high",
+          "range": "<=8.5.22",
+          "fixAvailable": true
+        },
+        {
+          "name": "postcss-selector-parser",
+          "severity": "moderate",
+          "range": "<=6.1.4",
+          "fixAvailable": true
+        },
+        {
+          "name": "react-router",
+          "severity": "high",
+          "range": "6.0.0 - 7.18.4",
+          "fixAvailable": true
+        },
+        {
+          "name": "react-router-dom",
+          "severity": "high",
+          "range": "7.0.0-pre.0 - 7.11.0",
+          "fixAvailable": true
+        },
+        {
+          "name": "rollup",
+          "severity": "high",
+          "range": "4.0.0 - 4.58.0",
+          "fixAvailable": true
+        },
+        {
+          "name": "source-map-js",
+          "severity": "high",
+          "range": "1.0.0 - 1.2.1",
+          "fixAvailable": true
+        },
+        {
+          "name": "vite",
+          "severity": "high",
+          "range": "7.0.0 - 7.3.6",
+          "fixAvailable": true
+        },
+        {
+          "name": "yaml",
+          "severity": "moderate",
+          "range": "1.0.0 - 1.10.2 || 2.0.0 - 2.8.2",
+          "fixAvailable": true
+        }
+      ],
+      "error": null
+    }
+  }
+}
