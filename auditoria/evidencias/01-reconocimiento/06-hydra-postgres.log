@@ -1,0 +1,9 @@
+Hydra v9.7 (c) 2023 by van Hauser/THC & David Maciejak - Please do not use in military or secret service organizations, or for illegal purposes (this is non-binding, these *** ignore laws and ethics anyway).
+
+Hydra (https://github.com/vanhauser-thc/thc-hydra) starting at 2026-12-12 19:27:21
+[DATA] max 4 tasks per 1 server, overall 4 tasks, 24 login tries (l:4/p:6), ~6 tries per task
+[DATA] attacking postgres://atlas-postgres:5432/
+[5432][postgres] host: atlas-postgres   misc: (null)   login: postgres   password: postgres
+[STATUS] attack finished for atlas-postgres (valid pair found)
+1 of 1 target successfully completed, 1 valid password found
+Hydra (https://github.com/vanhauser-thc/thc-hydra) finished at 2026-12-12 19:27:21

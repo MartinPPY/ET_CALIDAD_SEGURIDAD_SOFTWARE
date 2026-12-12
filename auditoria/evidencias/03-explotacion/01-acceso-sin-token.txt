@@ -1,0 +1,9 @@
+ENDPOINT (sin token)                     HTTP / bytes
+GET /auditoria                           200 / 2
+GET /usuarios/1                          200 / 106
+GET /empresas                            200 / 178
+GET /roles                               200 / 66
+GET /empresa-usuarios                    401 / 74
+GET /contratos/1/file                    404 / 35
+GET /metricas                            401 / 74
+GET /docs/                               200 / 3106
