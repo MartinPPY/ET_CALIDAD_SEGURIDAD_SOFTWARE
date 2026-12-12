@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evidencia QA &amp; AppSec - Sistema de Gestión Atlas</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f766e;
+      --pass-bg: #dcfce7;
+      --pass-fg: #166534;
+      --fail-bg: #fee2e2;
+      --fail-fg: #991b1b;
+      --warn-bg: #fef3c7;
+      --warn-fg: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .container { max-width: 1320px; margin: 0 auto; }
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--primary);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    header.hero h1 { margin: 0 0 6px; font-size: 1.5rem; color: var(--text); }
+    header.hero p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .meta-box { text-align: right; font-size: 0.85rem; color: var(--muted); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 1.95rem; font-weight: 800; margin: 6px 0 4px; }
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); }
+    .val-pass { color: var(--pass-fg); }
+    .val-fail { color: var(--fail-fg); }
+    .val-warn { color: var(--warn-fg); }
+    .section-title { font-size: 1.2rem; margin: 26px 0 12px; color: var(--text); border-bottom: 2px solid var(--border); padding-bottom: 6px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .suite-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .suite-header h3 { margin: 4px 0 0; font-size: 1.02rem; }
+    .suite-meta { display: flex; gap: 10px; font-size: 0.84rem; font-weight: 600; }
+    .meta-pass { color: var(--pass-fg); }
+    .meta-fail { color: var(--fail-fg); }
+    .meta-time { color: var(--muted); }
+    .category-pill {
+      display: inline-block;
+      background: #ccfbf1;
+      color: #115e59;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 700; color: #334155; white-space: nowrap; }
+    tr.row-finding { background: #fffafb; }
+    .col-id { width: 130px; white-space: nowrap; }
+    .col-status { width: 195px; white-space: nowrap; }
+    .col-time { width: 90px; white-space: nowrap; text-align: right; }
+    .col-evidence { min-width: 310px; max-width: 480px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.76rem;
+    }
+    .badge-pass { background: var(--pass-bg); color: var(--pass-fg); }
+    .badge-fail { background: var(--fail-bg); color: var(--fail-fg); }
+    .badge-neutral { background: #e2e8f0; color: #334155; }
+    .sev {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .sev-critical { background: #7f1d1d; color: #ffffff; }
+    .sev-high { background: var(--fail-bg); color: var(--fail-fg); }
+    .sev-medium { background: var(--warn-bg); color: var(--warn-fg); }
+    .sev-low { background: #e0f2fe; color: #075985; }
+    .evidence-pre {
+      margin: 4px 0 0;
+      padding: 7px 9px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.76rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #1e293b;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: #f1f5f9;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 0.81rem;
+    }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .grid-two {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 16px;
+    }
+    @media print {
+      body { background: #ffffff; padding: 8px; }
+      .card, .kpi-card, header.hero { break-inside: avoid; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div>
+        <h1>Panel de Evidencia QA, Seguridad y Análisis Estático — Sistema de Gestión Atlas</h1>
+        <p>Evaluación Transversal (ISO/IEC 25010, OWASP Top 10:2021, WCAG 2.1 AA) — Ejecución Automatizada Aislada en <code>tests/</code></p>
+      </div>
+      <div class="meta-box">
+        <div><strong>Generado:</strong> viernes, 11 de diciembre de 2026, 11:45:15 p. m.</div>
+        <div><strong>Modo Código Fuente:</strong> Read-Only (0 modificaciones en BACKEND/FRONTEND)</div>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Pruebas Dinámicas</div>
+        <div class="kpi-value">36</div>
+        <div class="kpi-sub">6 suites ejecutadas en Vitest 3</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Controles Conformes (PASS)</div>
+        <div class="kpi-value val-pass">23</div>
+        <div class="kpi-sub">Requisitos funcionales y de seguridad cumplidos</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Defectos / Vulnerabilidades (FAIL)</div>
+        <div class="kpi-value val-fail">13</div>
+        <div class="kpi-sub">Hallazgos reales reproducidos normativamente</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Hallazgos SAST + ESLint</div>
+        <div class="kpi-value val-warn">58 SAST / 17 Lint</div>
+        <div class="kpi-sub">Críticos SAST: 9 | Altos: 8</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Vulnerabilidades SCA (npm audit)</div>
+        <div class="kpi-value val-fail">33</div>
+        <div class="kpi-sub">Backend: 10 | Frontend: 23</div>
+      </div>
+    </section>
+
+    <h2 class="section-title">1. Resultados de Ejecución Dinámica por Suite (Vitest 3)</h2>
+    
+        <section class="card suite-card">
+          <div class="suite-header">
+            <div>
+              <span class="category-pill">Pruebas Unitarias</span>
+              <h3>unit/backend.unit.test.js</h3>
+            </div>
+            <div class="suite-meta">
+              <span class="meta-pass">PASS: 8</span>
+              <span class="meta-fail">Hallazgos: 0</span>
+              <span class="meta-time">353 ms</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID Caso</th>
+                  <th>Caso de Prueba / Requisito Normativo</th>
+                  <th>Estado</th>
+                  <th>Duración</th>
+                  <th>Evidencia Técnica</th>
+                </tr>
+              </thead>
+              <tbody>
+                
+            <tr class="">
+              <td class="col-id"><code>CP-UNIT-BE-01</code></td>
+              <td class="col-title">GET /usuarios rejects request without Bearer token (401) and never queries pool.query</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">94 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="">
+              <td class="col-id"><code>CP-UNIT-BE-02</code></td>
+              <td class="col-title">GET /usuarios rejects JWT missing empresaId claim (401)</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">52 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="">
+              <td class="col-id"><code>CP-UNIT-BE-03</code></td>
+              <td class="col-title">GET /usuarios with valid JWT (empresaId: 7) queries pool.query passing [7] and returns 200 with mocked user list</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">28 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="">
+              <td class="col-id"><code>CP-UNIT-BE-04</code></td>
+              <td class="col-title">POST /empresa-usuarios returns 400 when rol_id is omitted (El campo rol_id es requerido)</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">59 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="">
+              <td class="col-id"><code>CP-UNIT-BE-05</code></td>
+              <td class="col-title">POST /empresa-usuarios returns 400 when neither usuario_id nor complete new-user fields are sent</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">31 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="">
+              <td class="col-id"><code>CP-UNIT-BE-06</code></td>
+              <td class="col-title">POST /empresa-usuarios with valid JWT + { usuario_id: 12, rol_id: 2 } inserts link + audit log via pool.query and returns 201</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">30 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="">
+              <td class="col-id"><code>CP-UNIT-BE-07</code></td>
+              <td class="col-title">GET /clientes/:id returns 404 when pool.query returns empty rows: [] (client missing or belongs to another company)</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">30 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="">
+              <td class="col-id"><code>CP-UNIT-BE-08</code></td>
+              <td class="col-title">GET /contratos/estados tags first query rows with estado: &quot;por_vencer&quot; and second query rows with estado: &quot;vencido&quot;</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">27 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card suite-card">
+          <div class="suite-header">
+            <div>
+              <span class="category-pill">Pruebas Unitarias</span>
+              <h3>unit/frontend.unit.test.jsx</h3>
+            </div>
+            <div class="suite-meta">
+              <span class="meta-pass">PASS: 4</span>
+              <span class="meta-fail">Hallazgos: 2</span>
+              <span class="meta-time">371 ms</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID Caso</th>
+                  <th>Caso de Prueba / Requisito Normativo</th>
+                  <th>Estado</th>
+                  <th>Duración</th>
+                  <th>Evidencia Técnica</th>
+                </tr>
+              </thead>
+              <tbody>
+                
+            <tr class="">
+              <td class="col-id"><code>CP-UNIT-FE-01</code></td>
+              <td class="col-title">RequireAuth redirige usuario no autenticado (token: null) a /login y renderiza hijo con token válido</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">85 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="">
+              <td class="col-id"><code>CP-UNIT-FE-02</code></td>
+              <td class="col-title">RequireAdmin bloquea roles &quot;lector&quot; y &quot;editor&quot; y permite acceso a &quot;administrador&quot;</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">20 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="">
+              <td class="col-id"><code>CP-UNIT-FE-03</code></td>
+              <td class="col-title">PageHeader renderiza título de sección y botones de acción correctamente</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">215 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="">
+              <td class="col-id"><code>CP-UNIT-FE-04</code></td>
+              <td class="col-title">api.jsx setAuthToken e interceptor Axios adjuntan Bearer token en /clientes y lo omiten en /autenticacion/login</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">15 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="row-finding">
+              <td class="col-id"><code>CP-UNIT-FE-05</code></td>
+              <td class="col-title">AuthContext NO debe escalar privilegios a &quot;administrador&quot; por defecto sin claim de rol y logout() debe limpiar &quot;role&quot;</td>
+              <td class="col-status"><span class="badge badge-fail">FAIL (Hallazgo Detectado)</span></td>
+              <td class="col-time">31 ms</td>
+              <td class="col-evidence"><pre class="evidence-pre">AssertionError: expected &#39;administrador&#39; not to be &#39;administrador&#39; // Object.is equality
+    at C:\Users\arome\OneDrive\Escritorio\Utiles Duoc\6to Semestre\Seg.Calidad en Desa SW\ET\ET_CALIDAD_SEGURIDAD_SOFTWARE\tests\unit\frontend.unit.test.jsx:164:37
+    at file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20</pre></td>
+            </tr>
+            <tr class="row-finding">
+              <td class="col-id"><code>CP-UNIT-FE-06</code></td>
+              <td class="col-title">theme.js debe definir un color hexadecimal válido de 6 dígitos en background.default y tipografía base &gt;= 16px para adulto mayor</td>
+              <td class="col-status"><span class="badge badge-fail">FAIL (Hallazgo Detectado)</span></td>
+              <td class="col-time">5 ms</td>
+              <td class="col-evidence"><pre class="evidence-pre">AssertionError: expected &#39;#fffff&#39; to match /^#[0-9a-fA-F]{6}$/
+    at C:\Users\arome\OneDrive\Escritorio\Utiles Duoc\6to Semestre\Seg.Calidad en Desa SW\ET\ET_CALIDAD_SEGURIDAD_SOFTWARE\tests\unit\frontend.unit.test.jsx:169:46
+    at file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (&lt;anonymous&gt;)</pre></td>
+            </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card suite-card">
+          <div class="suite-header">
+            <div>
+              <span class="category-pill">Pruebas de Integración</span>
+              <h3>integration/backend.api.integration.test.js</h3>
+            </div>
+            <div class="suite-meta">
+              <span class="meta-pass">PASS: 5</span>
+              <span class="meta-fail">Hallazgos: 0</span>
+              <span class="meta-time">16731 ms</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID Caso</th>
+                  <th>Caso de Prueba / Requisito Normativo</th>
+                  <th>Estado</th>
+                  <th>Duración</th>
+                  <th>Evidencia Técnica</th>
+                </tr>
+              </thead>
+              <tbody>
+                
+            <tr class="">
+              <td class="col-id"><code>CP-INT-BE-01</code></td>
+              <td class="col-title">Healthcheck GET / returns 200 { name: &quot;Atlas&quot;, status: &quot;ok&quot; } and /openapi.json serves valid OpenAPI spec</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">101 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="">
+              <td class="col-id"><code>CP-INT-BE-02</code></td>
+              <td class="col-title">POST /empresas registers Company A + Admin User A (201) and POST /autenticacion/login returns valid JWT and records LOGIN in auditoria</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">4149 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="">
+              <td class="col-id"><code>CP-INT-BE-03</code></td>
+              <td class="col-title">Invalid credentials on POST /autenticacion/login return 401</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">4032 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="">
+              <td class="col-id"><code>CP-INT-BE-04</code></td>
+              <td class="col-title">Multi-tenant Client lifecycle &amp; isolation across Company A and Company B on /clientes</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">8204 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="">
+              <td class="col-id"><code>CP-INT-BE-05</code></td>
+              <td class="col-title">Contract + PDF binary persistence on POST /contratos, GET /contratos/:id/file, and GET /contratos/dashboard</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">243 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card suite-card">
+          <div class="suite-header">
+            <div>
+              <span class="category-pill">Pruebas de Integración</span>
+              <h3>integration/frontend.integration.test.jsx</h3>
+            </div>
+            <div class="suite-meta">
+              <span class="meta-pass">PASS: 4</span>
+              <span class="meta-fail">Hallazgos: 0</span>
+              <span class="meta-time">2057 ms</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID Caso</th>
+                  <th>Caso de Prueba / Requisito Normativo</th>
+                  <th>Estado</th>
+                  <th>Duración</th>
+                  <th>Evidencia Técnica</th>
+                </tr>
+              </thead>
+              <tbody>
+                
+            <tr class="">
+              <td class="col-id"><code>CP-INT-FE-01</code></td>
+              <td class="col-title">Flujo integral de Login autentica vía /autenticacion/login, decodifica JWT, persiste sesión y navega a /home protegido</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">1082 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="">
+              <td class="col-id"><code>CP-INT-FE-02</code></td>
+              <td class="col-title">Login fallido (HTTP 401) mantiene al usuario en /login y no persiste token en localStorage</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">644 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="">
+              <td class="col-id"><code>CP-INT-FE-03</code></td>
+              <td class="col-title">ContratoDetalle montado en /contratos/55 consulta API y renderiza título, fechas, descripción y enlace PDF</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">106 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="">
+              <td class="col-id"><code>CP-INT-FE-04</code></td>
+              <td class="col-title">La ayuda pública &quot;Guía inicial&quot; en Login.jsx NO debe divulgar credenciales válidas por defecto (admin / editor)</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">225 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card suite-card">
+          <div class="suite-header">
+            <div>
+              <span class="category-pill">Seguridad Dinámica (OWASP Top 10)</span>
+              <h3>security/owasp.security.test.js</h3>
+            </div>
+            <div class="suite-meta">
+              <span class="meta-pass">PASS: 0</span>
+              <span class="meta-fail">Hallazgos: 8</span>
+              <span class="meta-time">290 ms</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID Caso</th>
+                  <th>Caso de Prueba / Requisito Normativo</th>
+                  <th>Estado</th>
+                  <th>Duración</th>
+                  <th>Evidencia Técnica</th>
+                </tr>
+              </thead>
+              <tbody>
+                
+            <tr class="row-finding">
+              <td class="col-id"><code>CP-AUTO</code></td>
+              <td class="col-title">CP-SEC-01 (OWASP A01 - Broken Access Control on Users): Unauthenticated GET /usuarios/1 MUST return 401 or 403</td>
+              <td class="col-status"><span class="badge badge-fail">FAIL (Hallazgo Detectado)</span></td>
+              <td class="col-time">39 ms</td>
+              <td class="col-evidence"><pre class="evidence-pre">AssertionError: Vulnerability detected: unauthenticated GET /usuarios/1 returned HTTP 200 leaking user PII: expected [ 401, 403 ] to include 200
+    at Proxy.&lt;anonymous&gt; (file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/expect/dist/index.js:1191:15)
+    at Proxy.&lt;anonymous&gt; (file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/expect/dist/index.js:1029:14)
+    at Proxy.methodWrapper (file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/chai/index.js:1686:25)
+    at C:\Users\arome\OneDrive\Escritorio\Utiles Duoc\6to Semestre\Seg.Calidad en Desa SW\ET\ET_CALIDAD_SEGURIDAD_SOFTWARE\tests\security\owasp.security.test.js:147:7
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)</pre></td>
+            </tr>
+            <tr class="row-finding">
+              <td class="col-id"><code>CP-AUTO</code></td>
+              <td class="col-title">CP-SEC-02 (OWASP A01 - IDOR &amp; Confidential PDF Leak on Contracts): Unauthenticated GET /contratos/:id/file MUST return 401 or 403</td>
+              <td class="col-status"><span class="badge badge-fail">FAIL (Hallazgo Detectado)</span></td>
+              <td class="col-time">29 ms</td>
+              <td class="col-evidence"><pre class="evidence-pre">AssertionError: Vulnerability detected: unauthenticated GET /contratos/8/file returned HTTP 200 (application/pdf) exposing confidential PDF: expected [ 401, 403 ] to include 200
+    at Proxy.&lt;anonymous&gt; (file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/expect/dist/index.js:1191:15)
+    at Proxy.&lt;anonymous&gt; (file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/expect/dist/index.js:1029:14)
+    at Proxy.methodWrapper (file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/chai/index.js:1686:25)
+    at C:\Users\arome\OneDrive\Escritorio\Utiles Duoc\6to Semestre\Seg.Calidad en Desa SW\ET\ET_CALIDAD_SEGURIDAD_SOFTWARE\tests\security\owasp.security.test.js:156:7
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)</pre></td>
+            </tr>
+            <tr class="row-finding">
+              <td class="col-id"><code>CP-AUTO</code></td>
+              <td class="col-title">CP-SEC-03 (OWASP A01 - Unauthenticated Audit Log Dump &amp; Injection): Unauthenticated GET /auditoria and POST /auditoria MUST return 401 or 403</td>
+              <td class="col-status"><span class="badge badge-fail">FAIL (Hallazgo Detectado)</span></td>
+              <td class="col-time">39 ms</td>
+              <td class="col-evidence"><pre class="evidence-pre">AssertionError: Vulnerability detected: unauthenticated GET /auditoria returned HTTP 200 dumping full system audit trail: expected [ 401, 403 ] to include 200
+    at Proxy.&lt;anonymous&gt; (file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/expect/dist/index.js:1191:15)
+    at Proxy.&lt;anonymous&gt; (file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/expect/dist/index.js:1036:22)
+    at Proxy.methodWrapper (file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/chai/index.js:1686:25)
+    at C:\Users\arome\OneDrive\Escritorio\Utiles Duoc\6to Semestre\Seg.Calidad en Desa SW\ET\ET_CALIDAD_SEGURIDAD_SOFTWARE\tests\security\owasp.security.test.js:178:7
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)</pre></td>
+            </tr>
+            <tr class="row-finding">
+              <td class="col-id"><code>CP-AUTO</code></td>
+              <td class="col-title">CP-SEC-04 (OWASP A01 - Unauthenticated Company &amp; Role Enumeration): Unauthenticated GET /empresas and GET /roles MUST return 401 or 403</td>
+              <td class="col-status"><span class="badge badge-fail">FAIL (Hallazgo Detectado)</span></td>
+              <td class="col-time">56 ms</td>
+              <td class="col-evidence"><pre class="evidence-pre">AssertionError: Vulnerability detected: unauthenticated GET /empresas returned HTTP 200 exposing all tenant companies: expected [ 401, 403 ] to include 200
+    at Proxy.&lt;anonymous&gt; (file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/expect/dist/index.js:1191:15)
+    at Proxy.&lt;anonymous&gt; (file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/expect/dist/index.js:1036:22)
+    at Proxy.methodWrapper (file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/chai/index.js:1686:25)
+    at C:\Users\arome\OneDrive\Escritorio\Utiles Duoc\6to Semestre\Seg.Calidad en Desa SW\ET\ET_CALIDAD_SEGURIDAD_SOFTWARE\tests\security\owasp.security.test.js:193:7
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)</pre></td>
+            </tr>
+            <tr class="row-finding">
+              <td class="col-id"><code>CP-AUTO</code></td>
+              <td class="col-title">CP-SEC-05 (OWASP A01 - Privilege Escalation on /empresa-usuarios/:id): Unauthenticated GET /empresa-usuarios/1 MUST return 401 or 403</td>
+              <td class="col-status"><span class="badge badge-fail">FAIL (Hallazgo Detectado)</span></td>
+              <td class="col-time">15 ms</td>
+              <td class="col-evidence"><pre class="evidence-pre">AssertionError: Vulnerability detected: unauthenticated GET /empresa-usuarios/1 returned HTTP 200 exposing tenant-role mapping: expected [ 401, 403 ] to include 200
+    at Proxy.&lt;anonymous&gt; (file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/expect/dist/index.js:1191:15)
+    at Proxy.&lt;anonymous&gt; (file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/expect/dist/index.js:1029:14)
+    at Proxy.methodWrapper (file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/chai/index.js:1686:25)
+    at C:\Users\arome\OneDrive\Escritorio\Utiles Duoc\6to Semestre\Seg.Calidad en Desa SW\ET\ET_CALIDAD_SEGURIDAD_SOFTWARE\tests\security\owasp.security.test.js:207:7
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)</pre></td>
+            </tr>
+            <tr class="row-finding">
+              <td class="col-id"><code>CP-AUTO</code></td>
+              <td class="col-title">CP-SEC-06 (OWASP A02 - Cryptographic Failure / Plaintext Passwords in DB): usuarios.contrasena_hash MUST be salted cryptographic hash, not plaintext</td>
+              <td class="col-status"><span class="badge badge-fail">FAIL (Hallazgo Detectado)</span></td>
+              <td class="col-time">8 ms</td>
+              <td class="col-evidence"><pre class="evidence-pre">AssertionError: Vulnerability detected: usuarios.contrasena_hash stores the raw password in plaintext: expected &#39;AtlasSecAudit!2026&#39; not to be &#39;AtlasSecAudit!2026&#39; // Object.is equality
+    at C:\Users\arome\OneDrive\Escritorio\Utiles Duoc\6to Semestre\Seg.Calidad en Desa SW\ET\ET_CALIDAD_SEGURIDAD_SOFTWARE\tests\security\owasp.security.test.js:217:11
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+AssertionError: Vulnerability detected: usuarios.contrasena_hash (&quot;AtlasSecAudit!2026&quot;) does not match bcrypt/argon2 hash format: expected &#39;AtlasSecAudit!2026&#39; to match /^\$2[aby]\$\d{2}\$|^\$argon2/
+    at C:\Users\arome\OneDrive\Escritorio\Utiles Duoc\6to Semestre\Seg.Calidad en Desa SW\ET\ET_CALIDAD_SEGURIDAD_SOFTWARE\tests\security\owasp.security.test.js:222:7</pre></td>
+            </tr>
+            <tr class="row-finding">
+              <td class="col-id"><code>CP-AUTO</code></td>
+              <td class="col-title">CP-SEC-07 (OWASP A04/A05 - Unrestricted Malicious File Upload): POST /contratos MUST reject non-PDF HTML/script upload with 400 or 415</td>
+              <td class="col-status"><span class="badge badge-fail">FAIL (Hallazgo Detectado)</span></td>
+              <td class="col-time">84 ms</td>
+              <td class="col-evidence"><pre class="evidence-pre">AssertionError: Vulnerability detected: POST /contratos accepted text/html script file upload with HTTP 201: expected [ 400, 415, 422 ] to include 201
+    at Proxy.&lt;anonymous&gt; (file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/expect/dist/index.js:1191:15)
+    at Proxy.&lt;anonymous&gt; (file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/expect/dist/index.js:1029:14)
+    at Proxy.methodWrapper (file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/chai/index.js:1686:25)
+    at C:\Users\arome\OneDrive\Escritorio\Utiles Duoc\6to Semestre\Seg.Calidad en Desa SW\ET\ET_CALIDAD_SEGURIDAD_SOFTWARE\tests\security\owasp.security.test.js:249:7
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)</pre></td>
+            </tr>
+            <tr class="row-finding">
+              <td class="col-id"><code>CP-AUTO</code></td>
+              <td class="col-title">CP-SEC-08 (OWASP A05 - Internal Database Error Disclosure &amp; Missing Security Headers): API MUST mask SQL glosa errors, enforce nosniff, and restrict wildcard CORS</td>
+              <td class="col-status"><span class="badge badge-fail">FAIL (Hallazgo Detectado)</span></td>
+              <td class="col-time">19 ms</td>
+              <td class="col-evidence"><pre class="evidence-pre">AssertionError: Vulnerability detected: HTTP 500 response leaked raw PostgreSQL error in glosa (&quot;invalid input syntax for type bigint: &quot;invalid-integer-probe&quot;&quot;): expected &#39;invalid input syntax for type bigint:…&#39; not to match /invalid input syntax|integer|postgre…/i
+    at C:\Users\arome\OneDrive\Escritorio\Utiles Duoc\6to Semestre\Seg.Calidad en Desa SW\ET\ET_CALIDAD_SEGURIDAD_SOFTWARE\tests\security\owasp.security.test.js:261:11
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+AssertionError: Vulnerability detected: missing X-Content-Type-Options: nosniff header (Helmet not configured): expected null to be &#39;nosniff&#39; // Object.is equality
+    at C:\Users\arome\OneDrive\Escritorio\Utiles Duoc\6to Semestre\Seg.Calidad en Desa SW\ET\ET_CALIDAD_SEGURIDAD_SOFTWARE\tests\security\owasp.security.test.js:266:7</pre></td>
+            </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card suite-card">
+          <div class="suite-header">
+            <div>
+              <span class="category-pill">No Funcionales (SLA &amp; Accesibilidad)</span>
+              <h3>nonfunctional/performance-and-a11y.test.jsx</h3>
+            </div>
+            <div class="suite-meta">
+              <span class="meta-pass">PASS: 2</span>
+              <span class="meta-fail">Hallazgos: 3</span>
+              <span class="meta-time">8946 ms</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID Caso</th>
+                  <th>Caso de Prueba / Requisito Normativo</th>
+                  <th>Estado</th>
+                  <th>Duración</th>
+                  <th>Evidencia Técnica</th>
+                </tr>
+              </thead>
+              <tbody>
+                
+            <tr class="">
+              <td class="col-id"><code>CP-REND-01</code></td>
+              <td class="col-title">Endpoint de salud GET http://localhost:4450/ responde dentro del SLA (&lt; 1000 ms)</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">82 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="row-finding">
+              <td class="col-id"><code>CP-REND-02</code></td>
+              <td class="col-title">Endpoint POST http://localhost:4450/autenticacion/login debe responder dentro del SLA (&lt; 1000 ms)</td>
+              <td class="col-status"><span class="badge badge-fail">FAIL (Hallazgo Detectado)</span></td>
+              <td class="col-time">4064 ms</td>
+              <td class="col-evidence"><pre class="evidence-pre">AssertionError: expected 4050 to be less than 1000
+    at C:\Users\arome\OneDrive\Escritorio\Utiles Duoc\6to Semestre\Seg.Calidad en Desa SW\ET\ET_CALIDAD_SEGURIDAD_SOFTWARE\tests\nonfunctional\performance-and-a11y.test.jsx:81:28
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20</pre></td>
+            </tr>
+            <tr class="row-finding">
+              <td class="col-id"><code>CP-REND-03</code></td>
+              <td class="col-title">Endpoint GET http://localhost:4450/clientes debe responder dentro del SLA (&lt; 1000 ms)</td>
+              <td class="col-status"><span class="badge badge-fail">FAIL (Hallazgo Detectado)</span></td>
+              <td class="col-time">4026 ms</td>
+              <td class="col-evidence"><pre class="evidence-pre">AssertionError: expected 4017 to be less than 1000
+    at C:\Users\arome\OneDrive\Escritorio\Utiles Duoc\6to Semestre\Seg.Calidad en Desa SW\ET\ET_CALIDAD_SEGURIDAD_SOFTWARE\tests\nonfunctional\performance-and-a11y.test.jsx:96:28
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20</pre></td>
+            </tr>
+            <tr class="">
+              <td class="col-id"><code>CP-ACC-01</code></td>
+              <td class="col-title">Escaneo WCAG 2.1 AA con axe-core en Login.jsx verifica etiquetas htmlFor, atributos alt y semántica de botones</td>
+              <td class="col-status"><span class="badge badge-pass">PASS</span></td>
+              <td class="col-time">459 ms</td>
+              <td class="col-evidence"><span class="muted">Control verificado conforme al criterio normativo.</span></td>
+            </tr>
+            <tr class="row-finding">
+              <td class="col-id"><code>CP-ACC-02</code></td>
+              <td class="col-title">Prevención de errores para adulto mayor — Eliminar en ContratoDetalle.jsx DEBE solicitar confirmación previa antes de ejecutar api.delete</td>
+              <td class="col-status"><span class="badge badge-fail">FAIL (Hallazgo Detectado)</span></td>
+              <td class="col-time">314 ms</td>
+              <td class="col-evidence"><pre class="evidence-pre">AssertionError: expected false to be true // Object.is equality
+    at C:\Users\arome\OneDrive\Escritorio\Utiles Duoc\6to Semestre\Seg.Calidad en Desa SW\ET\ET_CALIDAD_SEGURIDAD_SOFTWARE\tests\nonfunctional\performance-and-a11y.test.jsx:172:35
+    at file:///C:/Users/arome/OneDrive/Escritorio/Utiles%20Duoc/6to%20Semestre/Seg.Calidad%20en%20Desa%20SW/ET/ET_CALIDAD_SEGURIDAD_SOFTWARE/tests/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20</pre></td>
+            </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+    <h2 class="section-title">2. Auditoría de Dependencias SCA (npm audit --package-lock-only) y Resumen ESLint</h2>
+    <div class="grid-two">
+      <div class="card">
+        <h3>Vulnerabilidades en Dependencias (SCA)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Componente</th>
+              <th>Critical</th>
+              <th>High</th>
+              <th>Moderate</th>
+              <th>Low</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>BACKEND</strong></td>
+              <td>1</td>
+              <td>7</td>
+              <td>2</td>
+              <td>0</td>
+              <td><strong>10</strong></td>
+            </tr>
+            <tr>
+              <td><strong>FRONTEND</strong></td>
+              <td>1</td>
+              <td>15</td>
+              <td>6</td>
+              <td>1</td>
+              <td><strong>23</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Resumen Análisis Estático ESLint 9</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Componente</th>
+              <th>Archivos</th>
+              <th>Errores</th>
+              <th>Warnings</th>
+              <th>Plugins Aplicados</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>BACKEND</strong></td>
+              <td>11</td>
+              <td>0</td>
+              <td>4</td>
+              <td><code>@eslint/js</code>, <code>security</code></td>
+            </tr>
+            <tr>
+              <td><strong>FRONTEND</strong></td>
+              <td>29</td>
+              <td>3</td>
+              <td>10</td>
+              <td><code>@eslint/js</code>, <code>react-hooks</code>, <code>jsx-a11y</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h2 class="section-title">3. Hallazgos SAST en Código Fuente (58 detectados)</h2>
+    <section class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Severidad</th>
+              <th>Categoría OWASP / Norma</th>
+              <th>Archivo:Línea</th>
+              <th>Descripción y Fragmento</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td><code>SAST-01</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-942)</td>
+        <td><code>BACKEND/src/app.js:22</code></td>
+        <td>
+          <strong>Política CORS abierta sin restricción de orígenes permitidos</strong>
+          <pre class="evidence-pre">app.use(cors());</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-02</code></td>
+        <td><span class="sev sev-critical">CRITICAL</span></td>
+        <td>A02:2021 - Cryptographic Failures (CWE-798)</td>
+        <td><code>BACKEND/src/routes/audit.js:6</code></td>
+        <td>
+          <strong>Secreto JWT débil de respaldo (&quot;inseguro&quot;) permite falsificación de tokens</strong>
+          <pre class="evidence-pre">const JWT_SECRET = process.env.JWT_SECRET || &quot;inseguro&quot;;</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-03</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/audit.js:32</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">res.status(500).json({ error: &quot;Error al registrar log&quot;, glosa: err.message || err.toString() });</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-04</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/audit.js:43</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">res.status(500).json({ error: &quot;Error al listar logs&quot;, glosa: err.message || err.toString() });</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-05</code></td>
+        <td><span class="sev sev-critical">CRITICAL</span></td>
+        <td>A02:2021 - Cryptographic Failures (CWE-798)</td>
+        <td><code>BACKEND/src/routes/auth.js:7</code></td>
+        <td>
+          <strong>Secreto JWT débil de respaldo (&quot;inseguro&quot;) permite falsificación de tokens</strong>
+          <pre class="evidence-pre">const JWT_SECRET = process.env.JWT_SECRET || &quot;inseguro&quot;;</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-06</code></td>
+        <td><span class="sev sev-high">HIGH</span></td>
+        <td>ISO/IEC 25010 - Eficiencia de Desempeño / Disponibilidad</td>
+        <td><code>BACKEND/src/routes/auth.js:17</code></td>
+        <td>
+          <strong>Retardo artificial bloqueante delay(4000) incumple SLA (&lt; 1000 ms)</strong>
+          <pre class="evidence-pre">await delay(4000);</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-07</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/auth.js:64</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">.json({ error: &quot;Error en login&quot;, glosa: err.message || err.toString() });</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-08</code></td>
+        <td><span class="sev sev-critical">CRITICAL</span></td>
+        <td>A02:2021 - Cryptographic Failures (CWE-798)</td>
+        <td><code>BACKEND/src/routes/clients.js:6</code></td>
+        <td>
+          <strong>Secreto JWT débil de respaldo (&quot;inseguro&quot;) permite falsificación de tokens</strong>
+          <pre class="evidence-pre">const JWT_SECRET = process.env.JWT_SECRET || &quot;inseguro&quot;;</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-09</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/clients.js:122</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-10</code></td>
+        <td><span class="sev sev-high">HIGH</span></td>
+        <td>ISO/IEC 25010 - Eficiencia de Desempeño / Disponibilidad</td>
+        <td><code>BACKEND/src/routes/clients.js:131</code></td>
+        <td>
+          <strong>Retardo artificial bloqueante delay(4000) incumple SLA (&lt; 1000 ms)</strong>
+          <pre class="evidence-pre">await delay(4000);</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-11</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/clients.js:155</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-12</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/clients.js:183</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-13</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/clients.js:214</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-14</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/clients.js:321</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-15</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/clients.js:361</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-16</code></td>
+        <td><span class="sev sev-critical">CRITICAL</span></td>
+        <td>A02:2021 - Cryptographic Failures (CWE-798)</td>
+        <td><code>BACKEND/src/routes/contracts.js:9</code></td>
+        <td>
+          <strong>Secreto JWT débil de respaldo (&quot;inseguro&quot;) permite falsificación de tokens</strong>
+          <pre class="evidence-pre">const JWT_SECRET = process.env.JWT_SECRET || &quot;inseguro&quot;;</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-17</code></td>
+        <td><span class="sev sev-high">HIGH</span></td>
+        <td>A04:2021 - Insecure Design (CWE-400 / CWE-434)</td>
+        <td><code>BACKEND/src/routes/contracts.js:14</code></td>
+        <td>
+          <strong>Carga de archivos en RAM (multer.memoryStorage) sin límites de tamaño ni filtro MIME</strong>
+          <pre class="evidence-pre">const storage = multer.memoryStorage();</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-18</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/contracts.js:66</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-19</code></td>
+        <td><span class="sev sev-high">HIGH</span></td>
+        <td>ISO/IEC 25010 - Eficiencia de Desempeño / Disponibilidad</td>
+        <td><code>BACKEND/src/routes/contracts.js:75</code></td>
+        <td>
+          <strong>Retardo artificial bloqueante delay(4000) incumple SLA (&lt; 1000 ms)</strong>
+          <pre class="evidence-pre">await delay(4000);</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-20</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/contracts.js:107</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-21</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/contracts.js:173</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-22</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/contracts.js:269</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-23</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/contracts.js:288</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-24</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/contracts.js:407</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-25</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/contracts.js:429</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-26</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/contracts.js:461</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-27</code></td>
+        <td><span class="sev sev-critical">CRITICAL</span></td>
+        <td>A02:2021 - Cryptographic Failures (CWE-798)</td>
+        <td><code>BACKEND/src/routes/empresas.js:6</code></td>
+        <td>
+          <strong>Secreto JWT débil de respaldo (&quot;inseguro&quot;) permite falsificación de tokens</strong>
+          <pre class="evidence-pre">const JWT_SECRET = process.env.JWT_SECRET || &quot;inseguro&quot;;</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-28</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/empresas.js:58</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-29</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/empresas.js:86</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-30</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/empresas.js:103</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-31</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/empresas.js:123</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-32</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/empresas.js:155</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-33</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/empresas.js:186</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-34</code></td>
+        <td><span class="sev sev-critical">CRITICAL</span></td>
+        <td>A02:2021 - Cryptographic Failures (CWE-798)</td>
+        <td><code>BACKEND/src/routes/empresa_usuarios.js:6</code></td>
+        <td>
+          <strong>Secreto JWT débil de respaldo (&quot;inseguro&quot;) permite falsificación de tokens</strong>
+          <pre class="evidence-pre">const JWT_SECRET = process.env.JWT_SECRET || &quot;inseguro&quot;;</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-35</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/empresa_usuarios.js:83</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-36</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/empresa_usuarios.js:127</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-37</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/empresa_usuarios.js:146</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-38</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/empresa_usuarios.js:176</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-39</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/empresa_usuarios.js:205</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-40</code></td>
+        <td><span class="sev sev-critical">CRITICAL</span></td>
+        <td>A02:2021 - Cryptographic Failures (CWE-798)</td>
+        <td><code>BACKEND/src/routes/metricas.js:6</code></td>
+        <td>
+          <strong>Secreto JWT débil de respaldo (&quot;inseguro&quot;) permite falsificación de tokens</strong>
+          <pre class="evidence-pre">const JWT_SECRET = process.env.JWT_SECRET || &quot;inseguro&quot;;</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-41</code></td>
+        <td><span class="sev sev-high">HIGH</span></td>
+        <td>ISO/IEC 25010 - Eficiencia de Desempeño / Disponibilidad</td>
+        <td><code>BACKEND/src/routes/metricas.js:39</code></td>
+        <td>
+          <strong>Retardo artificial bloqueante delay(4000) incumple SLA (&lt; 1000 ms)</strong>
+          <pre class="evidence-pre">await delay(4000);</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-42</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/metricas.js:178</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-43</code></td>
+        <td><span class="sev sev-critical">CRITICAL</span></td>
+        <td>A02:2021 - Cryptographic Failures (CWE-798)</td>
+        <td><code>BACKEND/src/routes/roles.js:6</code></td>
+        <td>
+          <strong>Secreto JWT débil de respaldo (&quot;inseguro&quot;) permite falsificación de tokens</strong>
+          <pre class="evidence-pre">const JWT_SECRET = process.env.JWT_SECRET || &#39;inseguro&#39;;</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-44</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/roles.js:34</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">res.status(500).json({ error: &#39;Error al crear rol&#39;, glosa: err.message || err.toString() });</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-45</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/roles.js:45</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">res.status(500).json({ error: &#39;Error al listar roles&#39;, glosa: err.message || err.toString() });</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-46</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/roles.js:57</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">res.status(500).json({ error: &#39;Error al obtener rol&#39;, glosa: err.message || err.toString() });</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-47</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/roles.js:77</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">res.status(500).json({ error: &#39;Error al actualizar rol&#39;, glosa: err.message || err.toString() });</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-48</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/roles.js:96</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">res.status(500).json({ error: &#39;Error al eliminar rol&#39;, glosa: err.message || err.toString() });</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-49</code></td>
+        <td><span class="sev sev-critical">CRITICAL</span></td>
+        <td>A02:2021 - Cryptographic Failures (CWE-798)</td>
+        <td><code>BACKEND/src/routes/users.js:6</code></td>
+        <td>
+          <strong>Secreto JWT débil de respaldo (&quot;inseguro&quot;) permite falsificación de tokens</strong>
+          <pre class="evidence-pre">const JWT_SECRET = process.env.JWT_SECRET || &quot;inseguro&quot;;</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-50</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/users.js:34</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-51</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/users.js:68</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-52</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/users.js:87</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-53</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/users.js:117</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-54</code></td>
+        <td><span class="sev sev-medium">MEDIUM</span></td>
+        <td>A05:2021 - Security Misconfiguration (CWE-209)</td>
+        <td><code>BACKEND/src/routes/users.js:146</code></td>
+        <td>
+          <strong>Exposición de mensajes de excepción internos (err.message) hacia el cliente HTTP</strong>
+          <pre class="evidence-pre">glosa: err.message || err.toString(),</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-55</code></td>
+        <td><span class="sev sev-high">HIGH</span></td>
+        <td>A01:2021 - Broken Access Control / A07:2021 (CWE-269 / CWE-922)</td>
+        <td><code>FRONTEND/src/context/AuthContext.jsx:15</code></td>
+        <td>
+          <strong>Persistencia insegura de JWT en localStorage / escalamiento a rol &quot;administrador&quot; por defecto</strong>
+          <pre class="evidence-pre">() =&gt; localStorage.getItem(&quot;role&quot;) || &quot;administrador&quot;</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-56</code></td>
+        <td><span class="sev sev-high">HIGH</span></td>
+        <td>A01:2021 - Broken Access Control / A07:2021 (CWE-269 / CWE-922)</td>
+        <td><code>FRONTEND/src/context/AuthContext.jsx:32</code></td>
+        <td>
+          <strong>Persistencia insegura de JWT en localStorage / escalamiento a rol &quot;administrador&quot; por defecto</strong>
+          <pre class="evidence-pre">localStorage.setItem(&quot;token&quot;, newToken);</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-57</code></td>
+        <td><span class="sev sev-high">HIGH</span></td>
+        <td>A01:2021 - Broken Access Control / A07:2021 (CWE-269 / CWE-922)</td>
+        <td><code>FRONTEND/src/context/AuthContext.jsx:52</code></td>
+        <td>
+          <strong>Persistencia insegura de JWT en localStorage / escalamiento a rol &quot;administrador&quot; por defecto</strong>
+          <pre class="evidence-pre">const r = localStorage.getItem(&quot;role&quot;) || &quot;administrador&quot;;</pre>
+        </td>
+      </tr>
+      <tr>
+        <td><code>SAST-58</code></td>
+        <td><span class="sev sev-low">LOW</span></td>
+        <td>ISO/IEC 25010 - Mantenibilidad / Accesibilidad Visual</td>
+        <td><code>FRONTEND/src/theme.js:7</code></td>
+        <td>
+          <strong>Color hexadecimal inválido de 5 dígitos (#fffff) en paleta de tema MUI</strong>
+          <pre class="evidence-pre">background: { default:&quot;#fffff&quot;, paper: &quot;#ffffff&quot; }, // slate-50</pre>
+        </td>
+      </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <h2 class="section-title">4. Muestra de Alertas ESLint (Calidad, Hooks y Accesibilidad JSX)</h2>
+    <section class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Módulo</th>
+              <th>Ubicación</th>
+              <th>Regla</th>
+              <th>Nivel</th>
+              <th>Mensaje</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+      <tr>
+        <td><span class="category-pill">BACKEND</span></td>
+        <td><code>BACKEND/src/app.js:8</code></td>
+        <td><code>no-unused-vars</code></td>
+        <td><span class="sev sev-medium">WARNING</span></td>
+        <td>&#39;pool&#39; is assigned a value but never used.</td>
+      </tr>
+      <tr>
+        <td><span class="category-pill">BACKEND</span></td>
+        <td><code>BACKEND/src/routes/auth.js:26</code></td>
+        <td><code>security/detect-possible-timing-attacks</code></td>
+        <td><span class="sev sev-medium">WARNING</span></td>
+        <td>Potential timing attack, right side: true</td>
+      </tr>
+      <tr>
+        <td><span class="category-pill">BACKEND</span></td>
+        <td><code>BACKEND/src/routes/contracts.js:1</code></td>
+        <td><code>no-unused-vars</code></td>
+        <td><span class="sev sev-medium">WARNING</span></td>
+        <td>&#39;path&#39; is assigned a value but never used.</td>
+      </tr>
+      <tr>
+        <td><span class="category-pill">BACKEND</span></td>
+        <td><code>BACKEND/src/routes/contracts.js:2</code></td>
+        <td><code>no-unused-vars</code></td>
+        <td><span class="sev sev-medium">WARNING</span></td>
+        <td>&#39;fs&#39; is assigned a value but never used.</td>
+      </tr>
+      <tr>
+        <td><span class="category-pill">FRONTEND</span></td>
+        <td><code>FRONTEND/src/pages/clientes/ClientesTabList.jsx:27</code></td>
+        <td><code>no-unused-vars</code></td>
+        <td><span class="sev sev-medium">WARNING</span></td>
+        <td>&#39;onLoad&#39; is defined but never used.</td>
+      </tr>
+      <tr>
+        <td><span class="category-pill">FRONTEND</span></td>
+        <td><code>FRONTEND/src/pages/clientes/ClientesTabList.jsx:329</code></td>
+        <td><code>jsx-a11y/no-autofocus</code></td>
+        <td><span class="sev sev-high">ERROR</span></td>
+        <td>The autoFocus prop should not be used, as it can reduce usability and accessibility for users.</td>
+      </tr>
+      <tr>
+        <td><span class="category-pill">FRONTEND</span></td>
+        <td><code>FRONTEND/src/pages/contratos/ContratosTabCreate.jsx:31</code></td>
+        <td><code>no-unused-vars</code></td>
+        <td><span class="sev sev-medium">WARNING</span></td>
+        <td>&#39;error&#39; is defined but never used.</td>
+      </tr>
+      <tr>
+        <td><span class="category-pill">FRONTEND</span></td>
+        <td><code>FRONTEND/src/pages/contratos/ContratosTabList.jsx:32</code></td>
+        <td><code>no-unused-vars</code></td>
+        <td><span class="sev sev-medium">WARNING</span></td>
+        <td>&#39;onLoad&#39; is defined but never used.</td>
+      </tr>
+      <tr>
+        <td><span class="category-pill">FRONTEND</span></td>
+        <td><code>FRONTEND/src/pages/contratos/ContratosTabList.jsx:244</code></td>
+        <td><code>react-hooks/exhaustive-deps</code></td>
+        <td><span class="sev sev-medium">WARNING</span></td>
+        <td>React Hook useMemo has a missing dependency: &#39;apiUrl&#39;. Either include it or remove the dependency array.</td>
+      </tr>
+      <tr>
+        <td><span class="category-pill">FRONTEND</span></td>
+        <td><code>FRONTEND/src/pages/contratos/ContratosTabList.jsx:394</code></td>
+        <td><code>jsx-a11y/no-autofocus</code></td>
+        <td><span class="sev sev-high">ERROR</span></td>
+        <td>The autoFocus prop should not be used, as it can reduce usability and accessibility for users.</td>
+      </tr>
+      <tr>
+        <td><span class="category-pill">FRONTEND</span></td>
+        <td><code>FRONTEND/src/pages/empresas/EmpresaForm.jsx:42</code></td>
+        <td><code>no-unused-vars</code></td>
+        <td><span class="sev sev-medium">WARNING</span></td>
+        <td>&#39;error&#39; is defined but never used.</td>
+      </tr>
+      <tr>
+        <td><span class="category-pill">FRONTEND</span></td>
+        <td><code>FRONTEND/src/pages/empresas/EmpresaForm.jsx:63</code></td>
+        <td><code>no-unused-vars</code></td>
+        <td><span class="sev sev-medium">WARNING</span></td>
+        <td>&#39;error&#39; is defined but never used.</td>
+      </tr>
+      <tr>
+        <td><span class="category-pill">FRONTEND</span></td>
+        <td><code>FRONTEND/src/pages/usuarios/UsuarioForm.jsx:43</code></td>
+        <td><code>no-unused-vars</code></td>
+        <td><span class="sev sev-medium">WARNING</span></td>
+        <td>&#39;error&#39; is defined but never used.</td>
+      </tr>
+      <tr>
+        <td><span class="category-pill">FRONTEND</span></td>
+        <td><code>FRONTEND/src/pages/usuarios/UsuarioForm.jsx:61</code></td>
+        <td><code>no-unused-vars</code></td>
+        <td><span class="sev sev-medium">WARNING</span></td>
+        <td>&#39;error&#39; is defined but never used.</td>
+      </tr>
+      <tr>
+        <td><span class="category-pill">FRONTEND</span></td>
+        <td><code>FRONTEND/src/pages/usuarios/UsuarioForm.jsx:86</code></td>
+        <td><code>no-unused-vars</code></td>
+        <td><span class="sev sev-medium">WARNING</span></td>
+        <td>&#39;error&#39; is defined but never used.</td>
+      </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
