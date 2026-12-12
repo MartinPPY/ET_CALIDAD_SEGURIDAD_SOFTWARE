@@ -1,2 +1,0 @@
-admin: CLAVE ENCONTRADA tras 7 intentos sin bloqueo -> a***
-editor: CLAVE ENCONTRADA tras 7 intentos sin bloqueo -> e***

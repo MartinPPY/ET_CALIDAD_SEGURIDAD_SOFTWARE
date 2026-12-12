@@ -1,2 +1,0 @@
-http://atlas-frontend/ [200 OK] Country[RESERVED][ZZ], HTML5, HTTPServer[nginx/1.31.11], IP[172.25.0.4], Script[module], Title[ATLAS - Sistema de Gestión de Contratos], nginx[1.31.11]
-http://atlas-backend:4000/ [200 OK] Country[RESERVED][ZZ], IP[172.25.0.3], UncommonHeaders[access-control-allow-origin], X-Powered-By[Express]

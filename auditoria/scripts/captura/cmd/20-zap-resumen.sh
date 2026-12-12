@@ -1,1 +1,0 @@
-for f in zap-baseline-frontend zap-api-backend; do echo "== OWASP ZAP: $f"; jq -r '.site[].alerts[] | [(.riskdesc|split(" (")[0]), .count, .alert] | @tsv' /auditoria/evidencias/04-zap/$f.json | column -t -s $'\t'; done

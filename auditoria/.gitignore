@@ -1,6 +1,0 @@
-# Sesiones de sqlmap: guardan cabeceras (token Authorization de la prueba)
-evidencias/03-explotacion/sqlmap/
-# Documentos temporales de Word
-~$*
-__pycache__/
-*.pyc

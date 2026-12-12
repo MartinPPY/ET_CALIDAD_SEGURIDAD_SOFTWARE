@@ -1,8 +1,0 @@
-# Scripts que se ejecutan dentro del contenedor Kali: siempre LF
-*.sh text eol=lf
-*.py text eol=lf
-Dockerfile text eol=lf
-*.yml text eol=lf
-*.png binary
-*.docx binary
-*.pdf binary

@@ -1,9 +1,0 @@
--- Conexion como postgres/postgres a atlas-postgres:5432 (credencial por defecto hallada con hydra)
-usuarios: 2
-contrasenas en texto plano (no bcrypt): 2
--- Muestra redactada (usuario / primera letra de la contrasena / largo):
-admin | a*** | 5
-editor | e*** | 6
-clientes con RUT: 2 · con cuenta bancaria: 2
-documentos PDF de contratos accesibles: 0
-privilegios: superusuario=true

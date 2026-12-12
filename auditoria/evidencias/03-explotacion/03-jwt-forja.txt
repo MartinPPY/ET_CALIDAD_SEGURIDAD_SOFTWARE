@@ -1,4 +1,0 @@
-HS256 firmado con secreto de: README del repositorio    -> HTTP 200 ACEPTADO (token forjado valido)
-HS256 firmado con secreto de: valor por defecto del codigo -> HTTP 401 rechazado
-HS256 firmado con secreto de: valor por defecto del docker-compose -> HTTP 401 rechazado
-alg=none (token sin firma)                              -> HTTP 401 rechazado

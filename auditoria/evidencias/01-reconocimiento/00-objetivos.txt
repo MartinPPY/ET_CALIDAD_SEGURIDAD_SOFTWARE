@@ -1,4 +1,0 @@
-[19:26:01] Resolucion de objetivos
-172.25.0.4      atlas-frontend
-172.25.0.3      atlas-backend
-172.25.0.2      atlas-postgres

