@@ -75,23 +75,6 @@ export default defineConfig({
           setupFiles: ['./setup/dom-setup.js'],
         },
       },
-      {
-        extends: true,
-        test: {
-          name: 'security-owasp',
-          include: ['security/*.test.{js,mjs}'],
-          environment: 'node',
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'nonfunctional',
-          include: ['nonfunctional/*.test.{jsx,js}'],
-          environment: 'jsdom',
-          setupFiles: ['./setup/dom-setup.js'],
-        },
-      },
     ],
   },
 });

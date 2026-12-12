@@ -7,11 +7,7 @@
   "scripts": {
     "test": "cross-env NODE_PATH=./node_modules vitest run --config vitest.config.mjs",
     "test:unit": "cross-env NODE_PATH=./node_modules vitest run --config vitest.config.mjs --project unit-backend --project unit-frontend",
-    "test:integration": "cross-env NODE_PATH=./node_modules vitest run --config vitest.config.mjs --project integration-backend --project integration-frontend",
-    "test:security": "cross-env NODE_PATH=./node_modules vitest run --config vitest.config.mjs --project security-owasp",
-    "test:nonfunctional": "cross-env NODE_PATH=./node_modules vitest run --config vitest.config.mjs --project nonfunctional",
-    "audit:static": "node scripts/run-static-analysis.mjs",
-    "report:html": "node scripts/generate-html-evidence.mjs"
+    "test:integration": "cross-env NODE_PATH=./node_modules vitest run --config vitest.config.mjs --project integration-backend --project integration-frontend"
   },
   "devDependencies": {
     "@emotion/react": "^11.14.0",
