@@ -116,8 +116,8 @@ P("Se realizó una auditoría de seguridad del Sistema de Gestión Atlas sobre e
   "estática del código, las dependencias y el historial de versiones. El trabajo complementa las pruebas automatizadas ya "
   "documentadas por el equipo: confirma sus defectos con herramientas de pentest y agrega los que no estaban registrados.")
 T(["Indicador", "Resultado"], [
-    ["Hallazgos confirmados", "14 (4 críticos, 3 altos, 5 medios, 2 bajos) — 9 nuevos y 5 que confirman defectos del equipo"],
-    ["Controles conformes", "4 (sin inyección SQL; JWT con secretos por defecto y con alg=none rechazados; falsos positivos descartados)"],
+    ["Hallazgos confirmados", "15 (4 críticos, 3 altos, 6 medios, 2 bajos) — 10 nuevos y 5 que confirman defectos del equipo"],
+    ["Controles conformes", "4, más 2 falsos positivos descartados (nikto y la «SQL Injection» de ZAP)"],
     ["Herramientas", "nmap, whatweb, nikto, gobuster, hydra, ffuf, sqlmap, PyJWT, psql, OWASP ZAP, Semgrep, Gitleaks, npm audit"],
     ["Acceso sin credenciales de Atlas", "Sí: por forja de JWT con el secreto publicado y por PostgreSQL con credenciales por defecto"],
     ["Veredicto", "NO APTO para producción: datos personales y financieros expuestos, contrario a la Ley 21.719"],
@@ -213,9 +213,16 @@ if zap_front or zap_api:
     filas = []
     for origen, lista in (("Frontend (baseline)", zap_front), ("API (escaneo activo)", zap_api)):
         for riesgo, alerta, cnt, cwe in sorted(lista or [], key=lambda x: ["High", "Medium", "Low", "Informational"].index(x[0]) if x[0] in ["High", "Medium", "Low", "Informational"] else 9):
+            if alerta == "SQL Injection": alerta += " (falso positivo verificado, ver PEN-15)"
             filas.append([origen, RIESGO_ES.get(riesgo, riesgo), alerta, cnt, f"CWE-{cwe}" if cwe and cwe != "-1" else ""])
     T(["Objetivo", "Riesgo", "Alerta", "Instancias", "CWE"], filas, [3.2, 2, 7.3, 1.7, 1.8], tam=8)
     F("20-zap-resumen.png", "Resumen de alertas de OWASP ZAP.")
+    P("ZAP confirmó la política CORS abierta («Cross-Domain Misconfiguration»), la falta de cabeceras de seguridad y la divulgación "
+      "de errores internos (PEN-09, PEN-10). Su única alerta alta, «SQL Injection» en PUT /roles/10 con confianza baja, se verificó "
+      "manualmente: la consulta está parametrizada, por lo que es un falso positivo. Sin embargo, al investigar el error 500 se "
+      "descubrió un defecto real (PEN-15): sin token, el endpoint ejecuta el UPDATE del rol y luego falla al registrar la auditoría "
+      "porque el usuario es nulo. Como no hay transacción, el cambio persiste, la API informa un error y la bitácora no lo registra.")
+    F("21-roles-sin-auth-sin-auditoria.png", "PEN-15: el rol se modifica sin token, la API responde 500 y no queda registro en la auditoría.")
 else:
     P("[Resultados de ZAP pendientes de incorporar]", amarillo=True)
 
@@ -233,11 +240,12 @@ hall = [
     ["PEN-08", "Sin logout en servidor; JWT en localStorage", "A07 / CWE-613", "5.4", "Media", "Nuevo"],
     ["PEN-09", "CORS * y cabeceras de seguridad ausentes", "A05 / CWE-693", "5.3", "Media", "Confirma DEF-SEC-07"],
     ["PEN-12", "Descarga de contrato sin validar contenido (XSS)", "A03 / CWE-79", "6.1", "Media", "Confirma DEF-SEC-06"],
+    ["PEN-15", "PUT /roles sin token: el cambio persiste sin auditoría y la API responde 500", "A01·A09 / CWE-778", "5.3", "Media", "Nuevo"],
     ["PEN-14", "Despliegue no reproducible (uploads/ y CRLF en init-db.sh)", "ISO 25010", "N/A", "Media", "Nuevo"],
     ["PEN-10", "Divulgación de tecnología y versión", "A05 / CWE-497", "3.7", "Baja", "Nuevo"],
     ["PEN-11", "Comparación de contraseña vulnerable a timing attack", "A02 / CWE-208", "3.7", "Baja", "Nuevo"],
 ]
-T(["ID", "Hallazgo", "OWASP / CWE", "CVSS", "Severidad", "Relación"], hall, [1.3, 6.4, 2.8, 1.2, 1.7, 2.6], tam=8, col_sev=4)
+T(["ID", "Hallazgo", "OWASP / CWE", "CVSS", "Severidad", "Relación"], hall, [1.7, 6.2, 2.7, 1.2, 1.7, 2.5], tam=8, col_sev=4)
 P("Detalle de vectores CVSS, herramientas y evidencias por hallazgo en auditoria/REGISTRO_HALLAZGOS.md.")
 
 H("7. Controles conformes y falsos positivos")
@@ -246,6 +254,7 @@ T(["Control", "Prueba", "Resultado"], [
     ["JWT con secretos por defecto", "PyJWT con «inseguro» y el valor del docker-compose", "Rechazado (401)"],
     ["JWT con alg=none", "PyJWT, token sin firma", "Rechazado (401)"],
     ["Archivos sensibles en el frontend", "nikto y verificación manual", "Falsos positivos (la SPA devuelve index.html)"],
+    ["«SQL Injection» en PUT /roles (ZAP, confianza baja)", "Revisión del código y repetición con curl", "Falso positivo: consulta parametrizada; el 500 proviene de PEN-15"],
 ], [4.5, 6, 5.5], tam=9)
 
 H("8. Cadena de ataque")
@@ -263,6 +272,7 @@ T(["Plazo", "Acción", "Hallazgos"], [
     ["Corto plazo", "Middleware de autenticación y autorización por empresa en todos los endpoints; limitar intentos de login (429) y bloquear cuentas temporalmente", "PEN-05, 06"],
     ["Corto plazo", "helmet (CSP, HSTS, nosniff), CORS restringido al dominio del frontend, ocultar X-Powered-By y server_tokens off en nginx", "PEN-09, 10"],
     ["Corto plazo", "Validar tipo (firma PDF) y tamaño de los archivos subidos; Content-Disposition attachment", "PEN-12"],
+    ["Corto plazo", "Operaciones de escritura y su registro de auditoría dentro de una misma transacción (BEGIN/COMMIT/ROLLBACK); auditoría obligatoria", "PEN-15"],
     ["Mediano plazo", "Logout con revocación de tokens; cookies HttpOnly en lugar de localStorage; Swagger solo fuera de producción", "PEN-07, 08"],
     ["Mediano plazo", "npm audit fix y actualización de dependencias; Dependabot; integrar Gitleaks, Semgrep, ZAP y npm audit en CI/CD", "PEN-13"],
     ["Mediano plazo", "Agregar .gitattributes (*.sh eol=lf) y versionar uploads/.gitkeep para despliegues reproducibles", "PEN-14"],

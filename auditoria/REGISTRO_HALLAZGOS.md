@@ -26,6 +26,7 @@ estaba documentado; **Confirma** = se reprodujo con herramientas de pentest.
 | PEN-11 | Comparación de contraseña vulnerable a ataque de temporización (`!==` sobre texto plano, `auth.js:26`) | Semgrep | A02 / CWE-208 | 3.7 `AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N` | Baja | Nuevo | 17 |
 | PEN-12 | Descarga de contrato devuelve contenido subido sin validar (XSS reflejado/almacenado) | Semgrep | A03 / CWE-79, CWE-434 | 6.1 | Media | Confirma DEF-SEC-06 | 17 |
 | PEN-13 | Dependencias con CVE conocidas en producción: backend 7 (1 crítica: proxy-addr), frontend 6 | npm audit | A06 / CWE-1104 | hasta 9.x según CVE | Alta | Confirma CP-EST-03 (aporta la separación producción/desarrollo) | 19 |
+| PEN-15 | `PUT /roles/:id` sin token modifica el rol, responde 500 y el cambio persiste sin registro de auditoría (sin transacción ni no repudio) | ZAP + curl + psql | A01 · A09 / CWE-306, CWE-778 | 5.3 `AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N` | Media | Nuevo (amplía DEF-SEC-04: el cambio no queda auditado) | 21 |
 | PEN-14 | Despliegue no reproducible desde un clon limpio: falta `BACKEND/uploads/` (la build falla) y, sin `.gitattributes`, `init-db.sh` queda con CRLF en Windows y la base no se inicializa | Docker Compose | ISO/IEC 25010 portabilidad · disponibilidad | N/A (calidad) | Media | Nuevo | `build.log`, logs de atlas-postgres |
 
 ## Controles verificados como conformes (resultados negativos)
@@ -36,6 +37,7 @@ estaba documentado; **Confirma** = se reprodujo con herramientas de pentest.
 | JWT firmado con secretos por defecto (`inseguro`, valor del docker-compose) | PyJWT | Rechazados (401): el servidor usa el secreto del entorno | 10 |
 | JWT con algoritmo `none` | PyJWT | Rechazado (401) | 10 |
 | Archivos sensibles en el frontend (`/.htpasswd`, `/.bash_history`) | nikto + verificación manual | Falsos positivos: la SPA devuelve `index.html` | 05 |
+| «SQL Injection» (alto, confianza baja) en `PUT /roles/10` | OWASP ZAP + verificación manual | Falso positivo: consulta parametrizada; el 500 lo causa la auditoría con `usuario_id` nulo (origen de PEN-15) | 20, 21 |
 
 ## Cadena de ataque más grave (para la presentación)
 
