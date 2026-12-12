@@ -2,3 +2,6 @@ BACKEND/node_modules
 FRONTEND/node_modules
 .env
 **/.env
+
+# Salida local del escaner de SonarCloud
+.scannerwork/

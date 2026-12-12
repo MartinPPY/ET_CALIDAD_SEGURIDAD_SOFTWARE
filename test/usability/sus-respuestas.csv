@@ -1,0 +1,13 @@
+# Cuestionario SUS (CP-15). Una fila por participante; respuestas de 1 (muy en desacuerdo) a 5 (muy de acuerdo).
+# Se necesitan 5 participantes, al menos 2 adultos mayores. adulto_mayor: si | no. No escribir nombres.
+# p1  Creo que me gustaria usar este sistema con frecuencia.
+# p2  El sistema me parecio innecesariamente complejo.
+# p3  El sistema me parecio facil de usar.
+# p4  Creo que necesitaria ayuda de una persona tecnica para usarlo.
+# p5  Las funciones del sistema estan bien integradas.
+# p6  Hay demasiada inconsistencia en el sistema.
+# p7  Imagino que la mayoria aprenderia a usarlo muy rapido.
+# p8  El sistema me parecio muy incomodo de usar.
+# p9  Me senti muy seguro al usar el sistema.
+# p10 Necesite aprender muchas cosas antes de poder usarlo.
+participante,adulto_mayor,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10

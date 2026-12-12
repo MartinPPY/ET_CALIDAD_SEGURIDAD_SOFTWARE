@@ -1,0 +1,37 @@
+name: Levantar Atlas
+description: Levanta PostgreSQL, backend y frontend con Docker Compose e instala las dependencias de test/
+inputs:
+  node-version:
+    description: Version de Node.js
+    default: "20"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: npm
+        cache-dependency-path: test/package-lock.json
+    - name: Preparar entorno local (sin modificar el repositorio)
+      shell: bash
+      run: |
+        mkdir -p BACKEND/uploads/contracts test/reports
+        sed -i 's/\r$//' BACKEND/sql/init-db.sh
+        chmod +x BACKEND/sql/init-db.sh
+    - name: Levantar Atlas (PostgreSQL + backend + frontend)
+      shell: bash
+      run: docker compose up -d --build
+    - name: Esperar a que API y frontend respondan
+      shell: bash
+      run: |
+        for i in $(seq 1 60); do
+          curl -fsS "$API_URL/" && curl -fsS "$WEB_URL/" && exit 0
+          sleep 3
+        done
+        docker compose logs
+        exit 1
+    - name: Instalar dependencias de pruebas
+      shell: bash
+      run: npm ci --prefix test
+      env:
+        CYPRESS_INSTALL_BINARY: "0"

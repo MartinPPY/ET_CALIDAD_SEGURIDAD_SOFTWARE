@@ -1,0 +1,6 @@
+node_modules/
+reports/
+coverage/
+e2e/videos/
+e2e/screenshots/
+e2e/results/

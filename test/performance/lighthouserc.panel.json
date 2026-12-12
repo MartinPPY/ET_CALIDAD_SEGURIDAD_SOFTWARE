@@ -1,0 +1,17 @@
+{
+  "ci": {
+    "collect": {
+      "url": ["http://localhost:3350/home"],
+      "numberOfRuns": 1,
+      "puppeteerScript": "./performance/panel-login.cjs",
+      "puppeteerLaunchOptions": { "args": ["--no-sandbox"], "headless": true },
+      "settings": {
+        "disableStorageReset": true
+      }
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": "reports/lighthouse-panel"
+    }
+  }
+}

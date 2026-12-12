@@ -1,0 +1,39 @@
+# OWASP ZAP (Automation Framework) sobre el frontend (SPA React): CP-11 y CP-13.
+env:
+  contexts:
+    - name: atlas-web
+      urls:
+        - http://localhost:3350
+      includePaths:
+        - http://localhost:3350.*
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+jobs:
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+  - type: spider
+    parameters:
+      maxDuration: 2
+  - type: spiderAjax
+    parameters:
+      maxDuration: 3
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+  - type: activeScan
+    parameters:
+      maxScanDurationInMins: 5
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk
+      reportFile: frontend.html
+      reportTitle: Atlas Frontend - OWASP ZAP
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: frontend.json

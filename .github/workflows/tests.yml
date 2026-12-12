@@ -1,0 +1,660 @@
+name: Pruebas Atlas (funcionales, rendimiento, seguridad y análisis estático)
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "20"
+  RETENTION_DAYS: 3
+  API_URL: http://localhost:4450
+  WEB_URL: http://localhost:3350
+  JMETER_VERSION: "5.6.3"
+  JMETER_SHA512: 5978a1a35edb5a7d428e270564ff49d2b1b257a65e17a759d259a9283fc17093e522fe46f474a043864aea6910683486340706d745fcdf3db1505fd71e689083
+  LHCI_VERSION: "0.17.0"
+  PUPPETEER_VERSION: "24.43.1"
+  ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:stable
+  GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1
+  TESTSSL_IMAGE: ghcr.io/testssl/testssl.sh:3.2
+  SNYK_VERSION: "1.1309.1"
+  # Fijada por digest: versiones de Trivy de marzo de 2026 fueron comprometidas (CVE-2026-33634)
+  TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+
+jobs:
+  # ---------------------------------------------------------------- unitarias
+  unit:
+    name: Unitarias (Vitest + RTL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CYPRESS_INSTALL_BINARY: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            test/package-lock.json
+            BACKEND/package-lock.json
+            FRONTEND/package-lock.json
+      - name: Instalar dependencias
+        run: |
+          npm ci --prefix BACKEND
+          npm ci --prefix FRONTEND
+          npm ci --prefix test
+      - name: Ejecutar pruebas unitarias
+        id: tests
+        continue-on-error: true
+        working-directory: test
+        run: npm run test:unit -- --coverage
+      - name: Publicar reportes unitarios
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-reports
+          path: test/reports
+          if-no-files-found: warn
+          retention-days: ${{ env.RETENTION_DAYS }}
+      - name: Publicar cobertura unitaria
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-coverage
+          path: test/coverage
+          if-no-files-found: warn
+          retention-days: ${{ env.RETENTION_DAYS }}
+      - name: Fallar si hubo pruebas fallidas
+        if: steps.tests.outcome == 'failure'
+        run: exit 1
+
+  # -------------------------------------------------------------- integración
+  integration:
+    name: Integración (Vitest + Supertest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CYPRESS_INSTALL_BINARY: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: test/package-lock.json
+      - name: Preparar entorno local (sin modificar el repositorio)
+        run: |
+          mkdir -p BACKEND/uploads/contracts test/reports
+          sed -i 's/\r$//' BACKEND/sql/init-db.sh
+          chmod +x BACKEND/sql/init-db.sh
+      - name: Levantar Atlas (PostgreSQL + backend + frontend)
+        run: docker compose up -d --build
+      - name: Esperar a que la API responda
+        run: |
+          for i in $(seq 1 60); do
+            curl -fsS "$API_URL/" && exit 0
+            sleep 3
+          done
+          docker compose logs
+          exit 1
+      - name: Instalar dependencias de pruebas
+        run: npm ci --prefix test
+      - name: Ejecutar pruebas de integración
+        id: tests
+        continue-on-error: true
+        working-directory: test
+        run: npm run test:integration
+      - name: Guardar logs de contenedores
+        if: always()
+        run: docker compose logs --no-color > test/reports/compose-logs-integration.txt
+      - name: Publicar reportes de integración
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-reports
+          path: test/reports
+          if-no-files-found: warn
+          retention-days: ${{ env.RETENTION_DAYS }}
+      - name: Fallar si hubo pruebas fallidas
+        if: steps.tests.outcome == 'failure'
+        run: exit 1
+
+  # --------------------------------------------------------------------- e2e
+  e2e:
+    name: E2E (Cypress)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: test/package-lock.json
+      - name: Preparar entorno local (sin modificar el repositorio)
+        run: |
+          mkdir -p BACKEND/uploads/contracts test/reports
+          sed -i 's/\r$//' BACKEND/sql/init-db.sh
+          chmod +x BACKEND/sql/init-db.sh
+      - name: Levantar Atlas (PostgreSQL + backend + frontend)
+        run: docker compose up -d --build
+      - name: Esperar a que API y frontend respondan
+        run: |
+          for i in $(seq 1 60); do
+            curl -fsS "$API_URL/" && curl -fsS "$WEB_URL/" && exit 0
+            sleep 3
+          done
+          docker compose logs
+          exit 1
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('test/package-lock.json') }}
+      - name: Instalar dependencias de pruebas
+        run: |
+          npm ci --prefix test
+          npx --prefix test cypress install
+      - name: Ejecutar pruebas e2e
+        id: tests
+        continue-on-error: true
+        working-directory: test
+        run: npm run test:e2e -- --browser chrome
+      - name: Evaluar cuestionario SUS (CP-15)
+        if: always()
+        working-directory: test
+        run: node usability/sus.mjs
+      - name: Consolidar reporte de Cypress (HTML)
+        if: always()
+        working-directory: test
+        run: |
+          mkdir -p reports/cypress-merged
+          npx mochawesome-merge "reports/cypress/*.json" -o reports/cypress-merged/merged.json || true
+          npx marge reports/cypress-merged/merged.json -o reports/cypress-merged -f index || true
+      - name: Guardar logs de contenedores
+        if: always()
+        run: docker compose logs --no-color > test/reports/compose-logs-e2e.txt
+      - name: Publicar reportes e2e
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-reports
+          path: test/reports
+          if-no-files-found: warn
+          retention-days: ${{ env.RETENTION_DAYS }}
+      - name: Publicar videos y capturas e2e
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-media
+          path: |
+            test/e2e/videos
+            test/e2e/screenshots
+          if-no-files-found: ignore
+          retention-days: ${{ env.RETENTION_DAYS }}
+      - name: Fallar si hubo pruebas fallidas
+        if: steps.tests.outcome == 'failure'
+        run: exit 1
+
+  # --------------------------------- respaldo y restauración (CP-17, CP-18)
+  backup:
+    name: Respaldo y restauración
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/atlas-up
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Respaldar (pg_dump), restaurar (pg_restore) y actualizar
+        working-directory: test
+        run: node backup/backup-restore.mjs
+      - name: Publicar reporte de respaldo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-reports
+          path: test/reports
+          if-no-files-found: warn
+          retention-days: ${{ env.RETENTION_DAYS }}
+
+  # ------------------------------------------------- carga y estrés (CP-14a/b)
+  load:
+    name: Carga JMeter (${{ matrix.scenario }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scenario: normal
+            users: 50
+            ramp_up: 30
+          - scenario: peak
+            users: 200
+            ramp_up: 60
+          - scenario: stress
+            users: 800
+            ramp_up: 480
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/atlas-up
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Caché de JMeter
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/apache-jmeter-${{ env.JMETER_VERSION }}.tgz
+          key: jmeter-${{ env.JMETER_VERSION }}
+      - name: Instalar JMeter (verificando checksum)
+        working-directory: ${{ runner.temp }}
+        run: |
+          file="apache-jmeter-$JMETER_VERSION.tgz"
+          [ -f "$file" ] || curl -fsSLO --retry 3 "https://archive.apache.org/dist/jmeter/binaries/$file"
+          echo "$JMETER_SHA512  $file" | sha512sum -c -
+          tar -xzf "$file"
+      - name: Ejecutar escenario de carga
+        working-directory: test
+        env:
+          HEAP: -Xms1g -Xmx2g
+        run: |
+          token=$(node load/seed.mjs)
+          echo "::add-mask::$token"
+          # En un archivo para que jmeter.log (artefacto) no registre el token
+          echo "token=$token" > "$RUNNER_TEMP/session.properties"
+          out="reports/load/${{ matrix.scenario }}"
+          mkdir -p "$out"
+          "$RUNNER_TEMP/apache-jmeter-$JMETER_VERSION/bin/jmeter" -n -t load/atlas.jmx \
+            -q "$RUNNER_TEMP/session.properties" -Jusers=${{ matrix.users }} -JrampUp=${{ matrix.ramp_up }} -Jduration=600 \
+            -Jaggregate_rpt_pct1=50 -Jaggregate_rpt_pct2=95 -Jaggregate_rpt_pct3=99 \
+            -l "$out/results.jtl" -j "$out/jmeter.log" -e -o "$out/html"
+      - name: Evaluar umbrales de CP-14
+        if: always()
+        working-directory: test
+        run: node load/check-thresholds.mjs ${{ matrix.scenario }}
+      - name: Guardar logs de contenedores
+        if: always()
+        run: docker compose logs --no-color --tail 2000 > test/reports/compose-logs-load-${{ matrix.scenario }}.txt
+      - name: Publicar reportes de carga
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-${{ matrix.scenario }}-reports
+          path: test/reports
+          if-no-files-found: warn
+          retention-days: ${{ env.RETENTION_DAYS }}
+
+  # ------------------------------------------- página principal en 4G (CP-14c)
+  lighthouse:
+    name: Lighthouse CI (4G móvil)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/atlas-up
+        with:
+          node-version: "22"
+      - name: Ejecutar Lighthouse CI
+        working-directory: test
+        run: npx --yes "@lhci/cli@$LHCI_VERSION" autorun --config=performance/lighthouserc.json
+      - name: Ejecutar Lighthouse CI en el panel con sesión iniciada
+        if: always()
+        working-directory: test
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "true"
+        run: |
+          npx --yes -p "@lhci/cli@$LHCI_VERSION" -p "puppeteer@$PUPPETEER_VERSION" \
+            lhci autorun --config=performance/lighthouserc.panel.json --collect.chromePath="$(which google-chrome)"
+      - name: Evaluar umbral de carga de la página
+        if: always()
+        working-directory: test
+        run: node load/check-thresholds.mjs lighthouse
+      - name: Publicar reportes de Lighthouse
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: test/reports
+          if-no-files-found: warn
+          retention-days: ${{ env.RETENTION_DAYS }}
+
+  # ------------------------------------- OWASP ZAP (CP-07, CP-10, CP-11, CP-13)
+  zap:
+    name: Seguridad dinámica (OWASP ZAP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/atlas-up
+      - name: Preparar datos y carpeta de reportes
+        working-directory: test
+        run: |
+          token=$(node load/seed.mjs)
+          echo "::add-mask::$token"
+          echo "ZAP_TOKEN=$token" >> "$GITHUB_ENV"
+          mkdir -p reports/zap
+          cp security/zap/*.yaml reports/zap/
+          chmod -R 777 reports/zap
+      - name: Escaneo de la API (pasivo y activo, autenticado)
+        run: |
+          docker run --rm --network host -v "$PWD/test/reports/zap:/zap/wrk:rw" \
+            -e ZAP_AUTH_HEADER_VALUE="Bearer $ZAP_TOKEN" -e ZAP_AUTH_HEADER_SITE=localhost \
+            "$ZAP_IMAGE" zap.sh -cmd -port 8090 -autorun /zap/wrk/api.yaml
+      - name: Escaneo del frontend
+        if: always()
+        run: |
+          docker run --rm --network host -v "$PWD/test/reports/zap:/zap/wrk:rw" \
+            "$ZAP_IMAGE" zap.sh -cmd -port 8090 -autorun /zap/wrk/frontend.yaml
+      - name: Evaluar alertas de riesgo alto
+        if: always()
+        working-directory: test
+        run: node security/check-zap.mjs
+      - name: Guardar logs de contenedores
+        if: always()
+        run: docker compose logs --no-color --tail 2000 > test/reports/compose-logs-zap.txt
+      - name: Publicar reportes de ZAP
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-reports
+          path: test/reports
+          if-no-files-found: warn
+          retention-days: ${{ env.RETENTION_DAYS }}
+
+  # --------------------------------- secretos, reposo y tránsito (CP-12, CP-13)
+  security-config:
+    name: Seguridad de configuración (Gitleaks, reposo, TLS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/atlas-up
+      - name: Buscar secretos en el repositorio y su historial (Gitleaks)
+        run: |
+          mkdir -p test/reports/security
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+            -v "$PWD:/repo" "$GITLEAKS_IMAGE" git /repo --redact --exit-code 0 \
+            --report-format json --report-path /repo/test/reports/security/gitleaks.json
+      - name: Verificar datos en reposo (CP-12)
+        if: always()
+        working-directory: test
+        run: node security/check-at-rest.mjs
+      - name: Analizar TLS (testssl.sh)
+        if: always()
+        run: |
+          mkdir -p test/reports/security
+          for target in localhost:3350 localhost:4450; do
+            docker run --rm --network host "$TESTSSL_IMAGE" --warnings batch --color 0 "$target" \
+              > "test/reports/security/testssl-${target##*:}.txt" 2>&1 || true
+          done
+      - name: Verificar cifrado en tránsito (CP-13)
+        if: always()
+        working-directory: test
+        run: node security/check-tls.mjs
+      - name: Publicar reportes de seguridad
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-config-reports
+          path: test/reports
+          if-no-files-found: warn
+          retention-days: ${{ env.RETENTION_DAYS }}
+
+  # --------------------------------------------------- análisis estático: ESLint
+  eslint:
+    name: Análisis estático (ESLint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CYPRESS_INSTALL_BINARY: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            test/package-lock.json
+            FRONTEND/package-lock.json
+      - name: Instalar dependencias
+        run: |
+          npm ci --prefix FRONTEND
+          npm ci --prefix test
+          mkdir -p test/reports/static
+      - name: ESLint con la configuración propia del frontend
+        working-directory: FRONTEND
+        run: |
+          npm run lint -- -f json -o ../test/reports/static/eslint-frontend.json || true
+          npm run lint -- -f html -o ../test/reports/static/eslint-frontend.html || true
+      - name: ESLint ampliado (seguridad y accesibilidad)
+        run: |
+          eslint="node test/node_modules/eslint/bin/eslint.js -c test/static/eslint.config.mjs BACKEND/src FRONTEND/src test"
+          $eslint -f json -o test/reports/static/eslint-extended.json || true
+          $eslint -f html -o test/reports/static/eslint-extended.html || true
+      - name: Resumir y evaluar ESLint
+        working-directory: test
+        run: node static/check-eslint.mjs
+      - name: Publicar reportes de ESLint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eslint-reports
+          path: test/reports
+          if-no-files-found: warn
+          retention-days: ${{ env.RETENTION_DAYS }}
+
+  # ----------------------------------------------- análisis estático: SonarCloud
+  sonarcloud:
+    name: Análisis estático (SonarCloud)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [unit, eslint]
+    if: ${{ !cancelled() }}
+    env:
+      SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION || 'martinppy' }}
+      SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY || 'MartinPPY_ET_CALIDAD_SEGURIDAD_SOFTWARE' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Comprobar el secreto SONAR_TOKEN
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -z "$SONAR_TOKEN" ]; then
+            echo "::error::Falta el secreto SONAR_TOKEN (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+      - name: Descargar cobertura de las unitarias
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: unit-coverage
+          path: test/coverage
+      - name: Descargar reportes de ESLint
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: eslint-reports
+          path: test/reports
+      - name: Analizar con SonarCloud
+        uses: SonarSource/sonarqube-scan-action@v8
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=${{ env.SONAR_ORGANIZATION }}
+            -Dsonar.projectKey=${{ env.SONAR_PROJECT_KEY }}
+      - name: Descargar resultados y relacionarlos con los casos de prueba
+        if: ${{ !cancelled() }}
+        working-directory: test
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_PULL_REQUEST: ${{ github.event.pull_request.number }}
+          SONAR_BRANCH: ${{ github.ref_name }}
+        run: node static/sonar-report.mjs
+      - name: Publicar reportes de SonarCloud
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonar-reports
+          path: test/reports
+          if-no-files-found: warn
+          retention-days: ${{ env.RETENTION_DAYS }}
+
+  # --------------------------------------- dependencias (SCA): npm audit y Snyk
+  dependencies:
+    name: Dependencias (npm audit, Snyk)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: npm audit
+        run: |
+          out="$PWD/test/reports/supply"
+          mkdir -p "$out"
+          for dir in BACKEND FRONTEND; do
+            npm audit --prefix "$dir" --package-lock-only --omit=dev --json > "$out/npm-audit-$dir-prod.json" || true
+          done
+          for dir in . BACKEND FRONTEND test; do
+            name="$dir"; [ "$dir" = . ] && name=root
+            npm audit --prefix "$dir" --package-lock-only --json > "$out/npm-audit-$name.json" || true
+          done
+      - name: Evaluar npm audit
+        if: ${{ !cancelled() }}
+        working-directory: test
+        run: node security/check-supply.mjs npm-audit
+      - name: Snyk Open Source
+        if: ${{ !cancelled() }}
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          if [ -z "$SNYK_TOKEN" ]; then
+            echo "::error::Falta el secreto SNYK_TOKEN (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          npm install --global "snyk@$SNYK_VERSION"
+          # snyk sale con 1 si hay vulnerabilidades: la evaluacion la hace el paso siguiente
+          snyk test --all-projects --exclude=test --json-file-output=test/reports/supply/snyk.json || true
+      - name: Evaluar Snyk
+        if: ${{ !cancelled() }}
+        working-directory: test
+        run: node security/check-supply.mjs snyk
+      - name: Publicar reportes de dependencias
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-reports
+          path: test/reports
+          if-no-files-found: warn
+          retention-days: ${{ env.RETENTION_DAYS }}
+
+  # --------------------------------------- repositorio e imágenes Docker: Trivy
+  containers:
+    name: Contenedores y configuración (Trivy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Construir y exportar las imágenes
+        run: |
+          mkdir -p BACKEND/uploads/contracts test/reports/supply "$RUNNER_TEMP/images"
+          docker compose -p atlas build atlas-backend atlas-frontend
+          docker pull --quiet postgres:15-alpine
+          # Se escanean como archivo para no entregar el socket de Docker al escaner
+          docker save -o "$RUNNER_TEMP/images/backend.tar" atlas-atlas-backend
+          docker save -o "$RUNNER_TEMP/images/frontend.tar" atlas-atlas-frontend
+          docker save -o "$RUNNER_TEMP/images/postgres.tar" postgres:15-alpine
+      - name: Trivy sobre el repositorio (vulnerabilidades, secretos y configuración)
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" \
+            -v "$PWD:/repo:ro" -v "$PWD/test/reports/supply:/out" "$TRIVY_IMAGE" \
+            fs --scanners vuln,secret,misconfig --skip-dirs "**/node_modules" --skip-dirs test/reports \
+            --format json --output /out/trivy-fs.json /repo
+      - name: Trivy sobre las imágenes
+        if: ${{ !cancelled() }}
+        run: |
+          for image in backend frontend postgres; do
+            docker run --rm -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" \
+              -v "$RUNNER_TEMP/images:/images:ro" -v "$PWD/test/reports/supply:/out" "$TRIVY_IMAGE" \
+              image --input "/images/$image.tar" --format json --output "/out/trivy-image-$image.json"
+          done
+      - name: Reportes legibles de Trivy
+        if: ${{ !cancelled() }}
+        run: |
+          for json in test/reports/supply/trivy-*.json; do
+            name=$(basename "$json" .json)
+            docker run --rm -v "$PWD/test/reports/supply:/out" "$TRIVY_IMAGE" \
+              convert --format table --output "/out/$name.txt" "/out/$name.json"
+          done
+      - name: Evaluar Trivy
+        if: ${{ !cancelled() }}
+        working-directory: test
+        run: node security/check-supply.mjs trivy
+      - name: Publicar reportes de Trivy
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: container-reports
+          path: test/reports
+          if-no-files-found: warn
+          retention-days: ${{ env.RETENTION_DAYS }}
+
+  # ------------------------------------------------------------------ reporte
+  report:
+    name: Reporte consolidado
+    runs-on: ubuntu-latest
+    needs: [unit, integration, e2e, load, lighthouse, zap, security-config, eslint, sonarcloud, dependencies, containers, backup]
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Descargar reportes de pruebas
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "*-reports"
+          path: test/reports
+          merge-multiple: true
+      - name: Descargar cobertura
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: unit-coverage
+          path: test/coverage
+      - name: Resumen por caso de prueba (CP-01 a CP-18)
+        working-directory: test
+        run: node scripts/summary.mjs
+      - name: Publicar reporte consolidado
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-consolidado
+          path: |
+            test/reports
+            test/coverage
+          if-no-files-found: warn
+          retention-days: ${{ env.RETENTION_DAYS }}
