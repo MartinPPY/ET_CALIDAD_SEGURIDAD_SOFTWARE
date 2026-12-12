@@ -1,0 +1,10 @@
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Access-Control-Allow-Origin: *
+Content-Type: application/json; charset=utf-8
+Content-Length: 30
+ETag: W/"1e-kHCMDi9kTFueZ+zO1/NOcX7ED9E"
+Date: Sat, 12 Dec 2026 19:36:54 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+

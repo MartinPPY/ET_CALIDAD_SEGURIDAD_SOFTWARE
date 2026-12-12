@@ -1,0 +1,2 @@
+# Hydra v9.7 run at 2026-12-12 19:27:21 on atlas-postgres postgres (hydra -L /tmp/users.txt -P /tmp/pass.txt -t 4 -f -o /auditoria/evidencias/01-reconocimiento/06-hydra-postgres.txt postgres://atlas-postgres)
+[5432][postgres] host: atlas-postgres   login: postgres   password: postgres

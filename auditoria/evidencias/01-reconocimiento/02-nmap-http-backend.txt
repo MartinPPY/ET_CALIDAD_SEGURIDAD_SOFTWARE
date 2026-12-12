@@ -1,0 +1,10 @@
+# Nmap 7.991 scan initiated Sat Dec 12 19:26:18 2026 as: /usr/lib/nmap/nmap -Pn -p4000 --script http-headers,http-methods,http-title,http-cors,http-security-headers -oN /auditoria/evidencias/01-reconocimiento/02-nmap-http-backend.txt atlas-backend
+Nmap scan report for atlas-backend (172.25.0.3)
+Host is up (0.000060s latency).
+rDNS record for 172.25.0.3: atlas-backend.atlas-network
+
+PORT     STATE SERVICE
+4000/tcp open  remoteanything
+MAC Address: 7A:1B:6B:A9:1B:44 (Unknown)
+
+# Nmap done at Sat Dec 12 19:26:19 2026 -- 1 IP address (1 host up) scanned in 0.80 seconds

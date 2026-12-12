@@ -1,0 +1,7 @@
+Hydra v9.7 (c) 2023 by van Hauser/THC & David Maciejak - Please do not use in military or secret service organizations, or for illegal purposes (this is non-binding, these *** ignore laws and ethics anyway).
+
+Hydra (https://github.com/vanhauser-thc/thc-hydra) starting at 2026-12-12 19:29:18
+[INFORMATION] escape sequence \: detected in module option, no parameter verification is performed.
+[DATA] max 4 tasks per 1 server, overall 4 tasks, 6 login tries (l:1/p:6), ~2 tries per task
+[DATA] attacking http-post-form://atlas-backend:4000/autenticacion/login:{"nombre_usuario"\:"^USER^","password"\:"^PASS^"}:F=Credenciales:H=Content-Type\: application/json
+[ERROR] no valid optional parameter type given: F
