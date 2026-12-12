@@ -20,6 +20,7 @@ auditoria/
 │  ├─ captura-terminal.ps1       ejecuta un comando en una ventana real de Kali y la captura
 │  ├─ captura-navegador.ps1      captura una ventana real de Chrome (perfil temporal)
 │  └─ capturas-fase2-3.ps1       lote de capturas de las fases 2 y 3
+├─ ../.sonarcloud.properties     excluye del análisis de SonarCloud las evidencias generadas (no son código)
 ├─ codigo/                       Semgrep, Gitleaks (historial git) y npm audit
 └─ evidencias/                   01-reconocimiento, 03-explotacion, 04-zap, capturas
 ```
@@ -35,7 +36,10 @@ docker compose -f auditoria/docker-compose.kali.yml up -d --build
 
 # 3. Fases de pentest (dentro del contenedor)
 docker exec atlas-kali bash /auditoria/scripts/01-reconocimiento.sh
-docker exec atlas-kali bash /auditoria/scripts/02-explotacion.sh   # requiere /tmp/secretos.txt (ver jwt_forja.py)
+docker exec atlas-kali bash /auditoria/scripts/02-explotacion.sh   # requiere ~/.auditoria/secretos.txt (ver jwt_forja.py)
+
+# Variables opcionales: ATLAS_SCHEME (http por defecto en el laboratorio; https con TLS), ATLAS_API, SECRETOS_FILE.
+# El contenedor corre como el usuario sin privilegios «auditor» (ninguna herramienta usada requiere root).
 ```
 
 ## Problemas de despliegue encontrados (hallazgo PEN-14)
